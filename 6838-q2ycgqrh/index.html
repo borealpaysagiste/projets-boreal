@@ -66,9 +66,23 @@ h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
 .views{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
 .views button{border:1px solid #ffffff38;background:transparent;color:var(--panel-ink);font:600 .95rem var(--body);padding:10px 14px;border-radius:8px;cursor:pointer}
 .views button[aria-pressed="true"]{background:#eef2f0;color:#17201e;border-color:#eef2f0}
-.essai{margin:0;padding:0 14px 14px;color:#eef2f0;font-size:.9rem;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.tip{margin:0;padding:0 14px 12px;color:#c9d2ce;font-size:.86rem}
+.essai{margin:0;padding:12px 14px 14px;border-top:1px solid #ffffff22;color:#eef2f0;font-size:.9rem;display:flex;flex-direction:column;gap:10px}
 .essai[hidden]{display:none}
-.essai button{border:1px solid #ffffff60;background:transparent;color:#eef2f0;font:600 .86rem var(--body);padding:7px 11px;border-radius:8px;cursor:pointer}
+.essai-btns{display:flex;flex-wrap:wrap;gap:8px}
+.essai button,.essai .send{border:1px solid #ffffff60;background:transparent;color:#eef2f0;font:600 .86rem var(--body);padding:8px 12px;border-radius:8px;cursor:pointer;text-decoration:none}
+.essai .send{background:#eef2f0;color:#17201e;border-color:#eef2f0}
+.essai-note{color:#c9d2ce;font-size:.8rem}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:20;max-width:860px;margin:0 auto;background:var(--card);color:var(--ink);border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0;box-shadow:0 -8px 28px #0004;padding:12px 16px 16px;display:flex;flex-direction:column;gap:10px;max-height:52vh;overflow:auto}
+.sheet[hidden]{display:none}
+.sheet-head{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.sheet-head strong{font:700 1.05rem var(--display)}
+.sheet-head button{border:0;background:var(--bg);color:var(--ink);width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer}
+.sheet-cur{margin:0;font-size:.88rem;color:var(--muted)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chips button{flex:none;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 .86rem var(--body);padding:7px 12px;border-radius:999px;cursor:pointer}
+.chips button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sheet .dot{width:36px;height:36px}
 </style>
 <section class="model" aria-label="Maquette 3D">
   <div class="stage" id="stage">
@@ -91,7 +105,16 @@ h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
     <button type="button" data-v="dessus" aria-pressed="false">Vue de dessus</button>
     <button type="button" data-v="couches" aria-pressed="false">Couches de base</button>
   </div>
-  <p class="essai" id="essai" hidden><span id="essai-txt"></span><button type="button" id="essai-reset">Revenir à la proposition</button></p>
+  <p class="tip">Touchez le pavé ou la margelle dans la maquette pour essayer un autre matériau, zone par zone.</p>
+  <div class="essai" id="essai" hidden>
+    <span id="essai-txt"></span>
+    <div class="essai-btns">
+      <a class="send" id="essai-send" href="mailto:info@borealpaysagiste.ca">Envoyer mes choix à Boréal</a>
+      <button type="button" id="essai-copy">Copier mes choix</button>
+      <button type="button" id="essai-reset">Revenir à la proposition</button>
+    </div>
+    <span class="essai-note">Le bouton ouvre votre application de courriel avec vos choix déjà écrits. Si rien ne s'ouvre, copiez vos choix et envoyez-les à info@borealpaysagiste.ca.</span>
+  </div>
 </section>
 
 <style>
@@ -177,6 +200,7 @@ h2{font-size:1.15rem;font-weight:700}
 
 </div>
 
+<div class="sheet" id="sheet" hidden></div>
 <script>
 (function(){
   var CATS = [['tous', 'Tous'], ['dalle', 'Dalles'], ['pave', 'Pavés'], ['mur', 'Murets'], ['cour', 'Couronnements'], ['marche', 'Marches']];
@@ -204,31 +228,55 @@ h2{font-size:1.15rem;font-weight:700}
   // what the 3D model shows: sol = ground (slab or paver), cap = coping and steps. null = the proposed plan.
   var shown = {sol: null, cap: null};
   // PLAN: the materials of this client's proposal. Change these three lines for each project.
-  var PLAN = {sol: ['blu-grande', 'Beige Cream'], front: ['blu-80', 'Shale Grey'], cap: ['raffinato-couronnement', 'Caffe Crema'], wall: 'Caffe Crema'};
+  var PLAN = {sol: ['blu-grande', 'Beige Cream'], zones: {"Élargissement de l'entrée": ['blu-80', 'Shale Grey'], 'Trottoir avant': ['blu-80', 'Shale Grey']}, cap: ['raffinato-couronnement', 'Caffe Crema'], wall: 'Caffe Crema'};
   function find(slug, colour){
     var p = P.filter(function(q){ return q.s === slug; })[0], i = -1;
     if (p) p.cols.forEach(function(c, j){ if (c.n === colour) i = j; });
     return p && i >= 0 ? {p: p, i: i, c: p.cols[i]} : null;
   }
-  var planSol = find(PLAN.sol[0], PLAN.sol[1]), planCap = find(PLAN.cap[0], PLAN.cap[1]), planFront = find(PLAN.front[0], PLAN.front[1]);
+  var planSol = find(PLAN.sol[0], PLAN.sol[1]), planCap = find(PLAN.cap[0], PLAN.cap[1]);
   P.forEach(function(p){ p.pick = 0; });
   if (planSol) { planSol.p.pick = 1; planSol.p.def = planSol.i; }
   if (planCap) { planCap.p.pick = 1; planCap.p.def = planCap.i; }
-  if (planFront) { planFront.p.pick = 1; planFront.p.def = planFront.i; }
+  var planZ = {}, planOther = [];   // zones whose proposed product differs from PLAN.sol
+  Object.keys(PLAN.zones).forEach(function(n){
+    var f = find(PLAN.zones[n][0], PLAN.zones[n][1]); if (!f) return;
+    planZ[n] = f; f.p.pick = 1; f.p.def = f.i;
+    var t = f.p.n + ' ' + f.c.n; if (planOther.indexOf(t) < 0) planOther.push(t);
+  });
+  // zoneSel: what the client chose for one paving zone (index in the model's zone list); shown.sol covers every zone.
+  var zoneSel = {};
+  function planState(z){ var f = planZ[zoneNames()[z]] || planSol; return f ? {s: f.p.s, i: f.i, label: f.p.n + ', ' + f.c.n} : null; }
+  function zoneState(z){ return zoneSel[z] || shown.sol || planState(z); }
+  function zoneNames(){ return window.maquette ? window.maquette.zones() : []; }
   function isShown(p, i){
-    var k = p.capu ? 'cap' : 'sol', v = shown[k];
-    return v ? (v.s === p.s && v.i === i) : (!!p.pick && i === p.def && !(planFront && p === planFront.p));
+    if (p.capu) return shown.cap ? (shown.cap.s === p.s && shown.cap.i === i) : (!!p.pick && i === p.def);
+    var zs = zoneNames(), any = false;
+    zs.forEach(function(n, z){ var st = n && zoneState(z); if (st && st.s === p.s && st.i === i) any = true; });
+    return zs.length ? any : (!!p.pick && i === p.def);
+  }
+  function bySlug(slug){ return P.filter(function(q){ return q.s === slug; })[0]; }
+  function applyGround(p, i, zone){
+    var c = p.cols[i], st = {s: p.s, i: i, label: p.n + ', ' + c.n};
+    window.maquette.setGround(p.tu, c.t.i, c.t.ph, c.t.w, c.t.h, st.label, zone);
+    if (zone === undefined) { zoneSel = {}; shown.sol = st; } else zoneSel[zone] = st;
+    draw(); status();
+  }
+  function applyCap(p, i){
+    var c = p.cols[i], label = p.n + ', ' + c.n;
+    window.maquette.setCap(p.capu, p.wallu, c.t.i, 'Margelle : ' + label); shown.cap = {s: p.s, i: i, label: label};
+    draw(); status();
   }
   function applyPlan(){
     if (!window.maquette) return;
-    if (planSol && planSol.p.tu) window.maquette.setGround(planSol.p.tu, planSol.c.t.i, planSol.c.t.ph, planSol.c.t.w, planSol.c.t.h, planSol.p.n + ', ' + planSol.c.n, 'back');
-    if (planFront && planFront.p.tu) window.maquette.setGround(planFront.p.tu, planFront.c.t.i, planFront.c.t.ph, planFront.c.t.w, planFront.c.t.h, planFront.p.n + ', ' + planFront.c.n, 'front');
+    if (planSol && planSol.p.tu) window.maquette.setGround(planSol.p.tu, planSol.c.t.i, planSol.c.t.ph, planSol.c.t.w, planSol.c.t.h, planSol.p.n + ', ' + planSol.c.n);
+    zoneNames().forEach(function(n, z){ var f = planZ[n]; if (f) window.maquette.setGround(f.p.tu, f.c.t.i, f.c.t.ph, f.c.t.w, f.c.t.h, f.p.n + ', ' + f.c.n, z); });
     if (planCap && planCap.p.capu) {
       var w = -1; planCap.p.cols.forEach(function(c, j){ if (c.n === PLAN.wall) w = j; });
       window.maquette.setCap(planCap.p.capu, planCap.p.wallu, planCap.c.t.i, 'Margelle : ' + planCap.p.n + ', ' + planCap.c.n, w < 0 ? planCap.c.t.i : w);
     }
   }
-  window.boreal = {applyPlan: applyPlan};
+  window.boreal = {applyPlan: applyPlan, pick: function(t){ pick(t); }};
   function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
   var ROWS = [6, 6, 6, 6, 3];   // rows in each img/vignettes-N.jpg sheet, 8 columns; c.u = [sheet, column, row]
   function thumb(p, c){
@@ -251,12 +299,64 @@ h2{font-size:1.15rem;font-weight:700}
     [].forEach.call(fEl.children, function(b){ b.setAttribute('aria-pressed', b.dataset.c === cur ? 'true' : 'false'); });
   }
   var essai = document.getElementById('essai'), essaiTxt = document.getElementById('essai-txt');
-  function status(){
-    var parts = [];
-    if (shown.sol) parts.push('Sol affiché : ' + shown.sol.label);
-    if (shown.cap) parts.push('Margelle : ' + shown.cap.label);
-    essai.hidden = !parts.length; essaiTxt.textContent = parts.join('. ') + (parts.length ? '. La proposition prévoit : ' + (planSol ? planSol.p.n + ' ' + planSol.c.n : '') + (planCap ? ', ' + planCap.p.n + ' ' + planCap.c.n : '') + '.' : '');
+  function choices(){
+    var lines = [], zs = zoneNames();
+    if (shown.sol) lines.push('Tout le pavé : ' + shown.sol.label);
+    zs.forEach(function(n, z){ if (n && zoneSel[z]) lines.push(n + ' : ' + zoneSel[z].label); });
+    if (shown.cap) lines.push('Margelle : ' + shown.cap.label);
+    return lines;
   }
+  function status(){
+    var lines = choices();
+    essai.hidden = !lines.length;
+    essaiTxt.textContent = lines.length ? 'Vos essais : ' + lines.join(' · ') + '. La proposition prévoit : ' + (planSol ? planSol.p.n + ' ' + planSol.c.n : '') + (planOther.length ? ' à l\'arrière, ' + planOther.join(', ') + ' à l\'avant' : '') + (planCap ? ', ' + planCap.p.n + ' ' + planCap.c.n : '') + '.' : '';
+    var body = 'Bonjour,\n\nVoici les choix que j\'ai essayés dans la maquette (' + document.title + ') :\n\n' + lines.map(function(l){ return '- ' + l; }).join('\n') + '\n\nMerci de me dire ce que cela change à la proposition.\n';
+    document.getElementById('essai-send').href = 'mailto:info@borealpaysagiste.ca?subject=' + encodeURIComponent('Mes choix, ' + document.title) + '&body=' + encodeURIComponent(body);
+    essai.dataset.body = body;
+  }
+  document.getElementById('essai-copy').addEventListener('click', function(){
+    var b = this, done = function(ok){ b.textContent = ok ? 'Choix copiés' : 'Copie impossible'; setTimeout(function(){ b.textContent = 'Copier mes choix'; }, 2200); };
+    try { navigator.clipboard.writeText(essai.dataset.body || '').then(function(){ done(true); }, function(){ done(false); }); } catch (err) { done(false); }
+  });
+
+  /* ---------- sheet opened by tapping a surface in the model ---------- */
+  var sheet = document.getElementById('sheet'), sheetT = null;
+  function firstTex(p){ var d = p.def || 0; if (p.cols[d] && p.cols[d].t) return d; for (var j = 0; j < p.cols.length; j++) if (p.cols[j].t) return j; return -1; }
+  function renderSheet(center){
+    if (!sheetT) return;
+    var html = '', st, p;
+    if (sheetT.kind === 'sol') {
+      st = zoneState(sheetT.zone); p = st && bySlug(st.s);
+      html = '<div class="sheet-head"><strong>' + esc(sheetT.name) + '</strong><button type="button" data-a="close" aria-label="Fermer">×</button></div>' +
+        '<p class="sheet-cur">Affiché : ' + esc(st ? st.label : '') + '</p>' +
+        '<div class="chips" role="group" aria-label="Produit">' + P.filter(function(q){ return q.tu && firstTex(q) >= 0; }).map(function(q){
+          return '<button type="button" data-s="' + q.s + '" aria-pressed="' + (p && q.s === p.s) + '">' + esc(q.n) + '</button>'; }).join('') + '</div>' +
+        (p ? '<div class="dots" role="group" aria-label="Couleur">' + p.cols.map(function(k, j){ return k.t ? '<button type="button" class="dot" data-i="' + j + '" style="background:' + k.h + '" aria-label="' + esc(k.n) + '" title="' + esc(k.n) + '" aria-pressed="' + (j === st.i) + '"></button>' : ''; }).join('') + '</div>' : '') +
+        '<button type="button" class="apply" data-a="all">Appliquer à tout le pavé</button>';
+    } else {
+      p = planCap && planCap.p; st = shown.cap || (planCap ? {s: p.s, i: planCap.i, label: p.n + ', ' + planCap.c.n} : null);
+      html = '<div class="sheet-head"><strong>Margelle</strong><button type="button" data-a="close" aria-label="Fermer">×</button></div>' +
+        '<p class="sheet-cur">Affiché : ' + esc(st ? st.label : '') + '</p>' +
+        (p ? '<div class="dots" role="group" aria-label="Couleur">' + p.cols.map(function(k, j){ return '<button type="button" class="dot" data-i="' + j + '" style="background:' + k.h + '" aria-label="' + esc(k.n) + '" title="' + esc(k.n) + '" aria-pressed="' + (st && j === st.i) + '"></button>'; }).join('') + '</div>' : '');
+    }
+    var keep = sheet.querySelector('.chips') ? sheet.querySelector('.chips').scrollLeft : 0;
+    sheet.innerHTML = html;
+    var ch = sheet.querySelector('.chips');
+    if (ch) { if (center) { var on = ch.querySelector('[aria-pressed="true"]'); if (on) ch.scrollLeft = on.offsetLeft - ch.clientWidth / 2 + on.offsetWidth / 2; } else ch.scrollLeft = keep; }
+  }
+  function closeSheet(){ sheetT = null; sheet.hidden = true; if (window.maquette) window.maquette.highlight(null); }
+  sheet.addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (!b || !sheetT) return;
+    if (b.dataset.a === 'close') return closeSheet();
+    if (sheetT.kind === 'sol') {
+      var st = zoneState(sheetT.zone), p = st && bySlug(st.s);
+      if (b.dataset.a === 'all') { if (p) applyGround(p, st.i); }
+      else if (b.dataset.s) { var q = bySlug(b.dataset.s); applyGround(q, firstTex(q), sheetT.zone); }
+      else if (b.dataset.i !== undefined && p) applyGround(p, +b.dataset.i, sheetT.zone);
+    } else if (b.dataset.i !== undefined && planCap) applyCap(planCap.p, +b.dataset.i);
+    renderSheet(false);
+  });
+  var flash; function pick(t){ sheetT = t; window.maquette.highlight(t); clearTimeout(flash); flash = setTimeout(function(){ window.maquette.highlight(null); }, 900); sheet.hidden = false; renderSheet(true); }
   catEl.addEventListener('click', function(e){
     var a = e.target.closest('.prod'); if (!a) return;
     var p = P.filter(function(q){ return q.s === a.dataset.s; })[0];
@@ -264,14 +364,13 @@ h2{font-size:1.15rem;font-weight:700}
     if (d) { sel[p.s] = +d.dataset.i; a.outerHTML = card(p); return; }
     if (!e.target.closest('.apply') || !window.maquette) return;
     var i = sel[p.s] === undefined ? (p.def || 0) : sel[p.s], c = p.cols[i], label = p.n + ', ' + c.n;
-    if (p.capu) { window.maquette.setCap(p.capu, p.wallu, c.t.i, 'Margelle : ' + label); shown.cap = {s: p.s, i: i, label: label}; }
-    else { window.maquette.setGround(p.tu, c.t.i, c.t.ph, c.t.w, c.t.h, label); shown.sol = {s: p.s, i: i, label: label}; }
-    draw(); status();
+    if (p.capu) applyCap(p, i); else applyGround(p, i);
+    closeSheet();
     document.getElementById('stage').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
   });
   document.getElementById('essai-reset').addEventListener('click', function(){
     if (window.maquette) window.maquette.reset();
-    shown.sol = shown.cap = null; draw(); status();
+    shown.sol = shown.cap = null; zoneSel = {}; closeSheet(); draw(); status();
   });
   CATS.forEach(function(c){
     var b = document.createElement('button'); b.type = 'button'; b.dataset.c = c[0];
@@ -360,8 +459,8 @@ h2{font-size:1.15rem;font-weight:700}
   // TEXTURES.slab is the manufacturer's texture of the slab used in the plan; SLAB_TILE is the real size of that image in feet.
   // The Industria 900 x 600 image shows 3 slabs across and 4 rows: 2.7 m x 2.4 m = 8.86 x 7.87 ft.
   var TEXTURES = {'cap': 'img/tex-cap.jpg', 'slab': 'img/tex-slab.jpg', 'wall': 'img/tex-wall.jpg'}, SLAB_TILE = [8.86, 7.87];
-  var GROUND = [], WALLS = [];   // materials the catalogue can re-texture
-  function slabMat(w, d, x0, z0, front){
+  var ZONES = [], reqN = 0, GROUND = [], WALLS = [];   // materials the catalogue can re-texture
+  function slabMat(w, d, x0, z0, name){
     var t;
     if (TEXTURES.slab) {
       t = new THREE.TextureLoader().load(TEXTURES.slab, function(){ requestRender(); });
@@ -372,7 +471,8 @@ h2{font-size:1.15rem;font-weight:700}
       t.repeat.set(w / 3, d / 4); t.offset.set(x0 / 3, z0 / 4);
     }
     var m = new THREE.MeshStandardMaterial({map: t, roughness: 0.85, color: TEXTURES.slab ? 0xc9c9c9 : 0xffffff});
-    GROUND.push({front: !!front, m: m, w: w, d: d, x0: x0, z0: z0, map0: t});
+    if (name && ZONES.indexOf(name) < 0) ZONES.push(name);
+    GROUND.push({z: name ? ZONES.indexOf(name) : -1, req: 0, m: m, w: w, d: d, x0: x0, z0: z0, map0: t, name: name});   // a named zone can be tapped and changed on its own
     return m;
   }
   var grassTex = canvasTex(128, 128, function(c, w, h){
@@ -435,17 +535,27 @@ h2{font-size:1.15rem;font-weight:700}
     LABELS.forEach(function(l){ if (l.k === k) { l.el.textContent = text; l.el.style.display = ''; l.w = l.el.offsetWidth || l.w; } });
   }
   window.maquette = {
-    setGround: function(url, i, ph, tw, th, label, zone){   // zone: 'front', 'back', or nothing for both
+    zones: function(){ return ZONES.slice(); },
+    highlight: function(t){
+      var on = 0x2a9fd0;
+      GROUND.forEach(function(g){ g.m.emissive.set(t && t.kind === 'sol' && t.zone === g.z ? on : 0); g.m.emissiveIntensity = 0.3; });
+      [CAP].concat(WALLS.map(function(g){ return g.m; })).forEach(function(m){ m.emissive.set(t && t.kind === 'cap' ? on : 0); m.emissiveIntensity = 0.3; });
+      requestRender();
+    },
+    setGround: function(url, i, ph, tw, th, label, zone){
+      var req = ++reqN, hit = GROUND.filter(function(g){ return zone === undefined || g.z === zone; });
+      hit.forEach(function(g){ g.req = req; });
       tile(url, i * 640, 640, ph, 512, 512, function(t){
         // pale colours are toned down so that the scene light does not wash them out
         var one = document.createElement('canvas'), q; one.width = one.height = 1; one.getContext('2d').drawImage(t.image, 0, 0, 1, 1); q = one.getContext('2d').getImageData(0, 0, 1, 1).data;
         var tone = Math.min(0.79, 0.52 * 255 * 3 / (q[0] + q[1] + q[2]));
-        GROUND.forEach(function(g){
-          if (zone && (zone === 'front') !== g.front) return;
+        hit.forEach(function(g){
+          if (g.req !== req) return;
+          if (g.name) setLabel(g.name, label);
           var c = t.clone(); c.needsUpdate = true; c.repeat.set(g.w / tw, g.d / th); c.offset.set(g.x0 / tw, g.z0 / th);
           g.m.map = c; g.m.color.setRGB(tone * 0.97, tone * 0.985, tone * 1.02); g.m.needsUpdate = true;
         });
-        if (zone !== 'front') setLabel('sol', label); if (zone !== 'back') setLabel('sol2', label); requestRender();
+        requestRender();
       });
     },
     setCap: function(capUrl, wallUrl, i, label, wallIndex){
@@ -590,12 +700,12 @@ h2{font-size:1.15rem;font-weight:700}
 
   /* ---------- new paving, feet: [x0, x1, z0, z1] ---------- */
   var PY = 0.15;
-  function pave(x0, x1, z0, z1, front){ span(x0, x1, 0, PY, z0, z1, slabMat(x1 - x0, z1 - z0, x0, z0, front), scene, true); }
-  pave(-15, 1, -20, -4);                                   // terrace 16 x 16
-  pave(-4, 0, -26, -20);              // walkway in line with the L, to the gate at the pool corner
-  pave(-15, -11, -4, 0);                                   // link to the existing side gate
-  pave(-4, 25, -30, -26); pave(-4, 0, -45, -30);           // L around the pool, 4 ft wide
-  pave(-8, 1, 39.5, 61.5, true); pave(1, 11, 39.5, 44.5, true);   // driveway widening 9 ft and front walkway
+  function pave(x0, x1, z0, z1, name){ span(x0, x1, 0, PY, z0, z1, slabMat(x1 - x0, z1 - z0, x0, z0, name), scene, true); }   // rectangles with the same name form one zone
+  pave(-15, 1, -20, -4, 'Terrasse');                       // terrace 16 x 16
+  pave(-4, 0, -26, -20, 'Trottoir vers la piscine');       // walkway in line with the L, to the gate at the pool corner
+  pave(-15, -11, -4, 0, 'Trottoir vers le côté');          // link to the existing side gate
+  pave(-4, 25, -30, -26, 'Contour de piscine'); pave(-4, 0, -45, -30, 'Contour de piscine');   // L around the pool, 4 ft wide
+  pave(-8, 1, 39.5, 61.5, "Élargissement de l'entrée"); pave(1, 11, 39.5, 44.5, 'Trottoir avant');   // driveway widening 9 ft and front walkway
 
   /* ---------- river stone ---------- */
   var pebTex = canvasTex(128, 128, function(c, w, h){
@@ -732,8 +842,8 @@ h2{font-size:1.15rem;font-weight:700}
   /* ---------- labels ---------- */
   var LABELS = [
     {t: 'Piscine 10 × 20 pi', p: [11, 0.6, -36], v: ['ensemble', 'piscine', 'dessus', 'porte']},
-    {t: 'Blu Grande', k: 'sol', p: [-11, 0.4, -18], v: ['terrasse', 'piscine']},
-    {t: 'Blu 80', k: 'sol2', p: [-3.5, 0.4, 52], v: ['avant']},
+    {t: 'Blu Grande', k: 'Terrasse', p: [-11, 0.4, -18], v: ['terrasse', 'piscine']},
+    {t: 'Blu 80', k: "Élargissement de l'entrée", p: [-3.5, 0.4, 52], v: ['avant']},
     {t: 'Fil électrique au-dessus de la piscine', p: [13, 19, -31.5], v: ['ensemble', 'piscine'], c: 'warn'},
     {t: 'Clôture en verre, ≈ 48 pi', p: [16, 5, -26.2], v: ['ensemble', 'piscine', 'porte', 'dessus']},
     {t: 'Porte de la piscine', p: [-1.9, 5, -26.2], v: ['terrasse', 'porte', 'piscine']},
@@ -848,10 +958,28 @@ h2{font-size:1.15rem;font-weight:700}
 
   /* ---------- controls ---------- */
   function clamp(){ sph.ph = Math.max(0.02, Math.min(1.5, sph.ph)); sph.r = Math.max(7, Math.min(190, sph.r)); }
-  var pts = {}, lastDist = 0;
+  var pts = {}, lastDist = 0, down = null, ray = new THREE.Raycaster();
+  // A tap (no drag) on a paving zone, the coping, the steps or the low wall opens the material sheet.
+  function pickAt(cx, cy){
+    if (!window.boreal || !window.boreal.pick) return;
+    var r = canvas.getBoundingClientRect();
+    ray.setFromCamera({x: (cx - r.left) / r.width * 2 - 1, y: -((cy - r.top) / r.height) * 2 + 1}, camera);
+    var hits = ray.intersectObjects(scene.children, true);
+    for (var i = 0; i < hits.length; i++) {
+      var m = hits[i].object.material, pt = hits[i].point, z = -1;
+      if (!hits[i].object.visible || (hits[i].object.parent && hits[i].object.parent.visible === false)) continue;
+      GROUND.forEach(function(g){ if (g.m === m) z = g.z; });
+      if (z >= 0) return window.boreal.pick({kind: 'sol', zone: z, name: ZONES[z]});
+      if (m === CAP || WALLS.some(function(g){ return g.m === m; })) return window.boreal.pick({kind: 'cap'});
+      // house and porch, four-season room, shed, balcony and stairs, neighbour: they hide what is behind them
+      if (pt.y > 0.3 && [[-9.6, 19.6, 0.05, 39.3], [2.9, 19.1, -13.1, 0], [-18.4, -6.8, -43.8, -32.2], [-3.8, 4, -8.6, -1.4], [29, 47, -5, 27]].some(function(b){
+        return pt.x > b[0] && pt.x < b[1] && pt.z > b[2] && pt.z < b[3]; })) return;
+    }
+  }
   stage.addEventListener('pointerdown', function(e){
     if (e.target.closest && e.target.closest('.zoom, .night')) return;
     pts[e.pointerId] = {x: e.clientX, y: e.clientY}; tween = null;
+    down = Object.keys(pts).length === 1 ? {id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now()} : null;
     try { stage.setPointerCapture(e.pointerId); } catch (err) {}
   });
   stage.addEventListener('pointermove', function(e){
@@ -869,7 +997,12 @@ h2{font-size:1.15rem;font-weight:700}
     clamp(); requestRender();
   });
   function up(e){ delete pts[e.pointerId]; lastDist = 0; }
-  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('pointerup', function(e){
+    var tap = down && down.id === e.pointerId && Math.hypot(e.clientX - down.x, e.clientY - down.y) < 7 && performance.now() - down.t < 600;
+    up(e); down = null;
+    if (tap) pickAt(e.clientX, e.clientY);
+  });
+  stage.addEventListener('pointercancel', function(e){ up(e); down = null; });
   stage.addEventListener('wheel', function(e){ e.preventDefault(); tween = null; sph.r *= e.deltaY > 0 ? 1.1 : 0.9; clamp(); requestRender(); }, {passive: false});
   document.getElementById('zin').addEventListener('click', function(){ tween = null; sph.r *= 0.8; clamp(); requestRender(); });
   document.getElementById('zout').addEventListener('click', function(){ tween = null; sph.r *= 1.25; clamp(); requestRender(); });
