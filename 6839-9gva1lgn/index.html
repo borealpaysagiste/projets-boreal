@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Proposition 6839, aménagement de la cour</title>
+<meta name="claude:search" content="Maquette 3D interactive d'une cour arrière résidentielle avec une piscine creusée de 10 × 20 pieds, une clôture en verre droite, des dalles de béton grand format 600 × 900, une pergola, des marches en pavé devant la porte-patio, une plate-bande à l'arrière, une haie de cèdres sur le tour et un éclairage extérieur visible en mode nuit. Page client avec le résumé du projet et un catalogue de produits Techo-Bloc à consulter, filtrable par catégorie : dalles, pavés, murets, couronnements, marches. On fait tourner le modèle, on zoome et on passe d'une vue à l'autre avec des boutons : vue d'ensemble, piscine, terrasse, allée latérale, vue de dessus, couches de base. Plan d'aménagement paysager, landscape plan, 3D backyard pool design.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: one column, 3D stage first, view buttons under it, then the spec sheet. */
+:root{
+  --bg:#f2f3ef; --ink:#1b2321; --muted:#5d6865; --panel:#17201e; --panel-ink:#eef2f0;
+  --line:#d5d9d3; --tile:#b9bdb8; --pool:#1783a8; --warn:#c2421c; --card:#ffffff;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif; --body:"Figtree","Segoe UI",system-ui,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1514; --ink:#e9eeec; --muted:#9aa6a2; --panel:#1b2624; --panel-ink:#eef2f0;
+  --line:#2b3835; --tile:#5a6562; --logo-l:none; --logo-d:block; --pool:#4db6d6; --warn:#f0764f; --card:#161e1c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1514; --ink:#e9eeec; --muted:#9aa6a2; --panel:#1b2624; --panel-ink:#eef2f0;
+  --line:#2b3835; --tile:#5a6562; --logo-l:none; --logo-d:block; --pool:#4db6d6; --warn:#f0764f; --card:#161e1c; color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 40px;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--display);text-wrap:balance;margin:0}
+:focus-visible{outline:3px solid var(--pool);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<style>
+.logo{display:block;max-height:56px;max-width:220px;margin:0 0 10px}
+.logo-l{display:var(--logo-l,block)}
+.logo-d{display:var(--logo-d,none)}
+.brand{font:700 .8rem var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--pool);margin:0 0 6px}
+.head h1{font-size:clamp(1.5rem,5.4vw,2.1rem);line-height:1.12;font-weight:700}
+.head p{margin:6px 0 0;color:var(--muted);font-size:.95rem}
+.tag{display:inline-block;margin-right:6px;padding:1px 8px;border:1px solid var(--line);border-radius:999px;font-size:.8rem;color:var(--muted)}
+</style>
+<header class="head">
+  <img class="logo logo-l" src="img/logo.png" alt="Boréal Paysagiste"><img class="logo logo-d" src="img/logo-blanc.png" alt="Boréal Paysagiste">
+  <p class="brand">Proposition d'aménagement</p>
+  <h1>Votre cour : piscine, pavé-uni et zone pergola</h1>
+  <p><span class="tag">Plan préliminaire</span>Maquette de la proposition n° 6839 pour l'été 2027. Faites tourner la maquette avec le doigt, pincez pour zoomer et changez de vue avec les boutons. Les dimensions seront confirmées sur place.</p>
+</header>
+
+<style>
+.model{border-radius:14px;overflow:hidden;background:var(--panel);box-shadow:0 1px 0 var(--line)}
+.stage{position:relative;height:clamp(360px,105vw,600px);background:#cfe2ec;touch-action:none;overflow:hidden;cursor:grab}
+.stage:active{cursor:grabbing}
+.stage canvas{display:block;width:100%;height:100%}
+.lab{position:absolute;left:0;top:0;transform:translate(-50%,-50%);white-space:nowrap;pointer-events:none;
+  background:#fffffff0;color:#1b2321;font:600 12.5px/1.2 var(--body);padding:4px 8px;border-radius:5px;box-shadow:0 1px 3px #0003}
+.lab.warn{background:var(--warn);color:#fff}
+.lab.dim{background:#17201e;color:#fff;font-variant-numeric:tabular-nums}
+.zoom{position:absolute;right:10px;bottom:10px;display:flex;flex-direction:column;gap:6px}
+.zoom button{width:40px;height:40px;border:0;border-radius:8px;background:#fff;color:#1b2321;font:600 22px/1 var(--body);box-shadow:0 1px 4px #0004;cursor:pointer}
+.night{position:absolute;right:10px;top:10px;border:0;border-radius:8px;background:#fff;color:#1b2321;font:600 .9rem var(--body);padding:9px 12px;box-shadow:0 1px 4px #0004;cursor:pointer}
+.night[aria-pressed="true"]{background:#17201e;color:#ffd9a0}
+.fail{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;color:#1b2321}
+.views{display:flex;flex-wrap:wrap;gap:8px;padding:14px}
+.views button{border:1px solid #ffffff38;background:transparent;color:var(--panel-ink);font:600 .95rem var(--body);padding:10px 14px;border-radius:8px;cursor:pointer}
+.views button[aria-pressed="true"]{background:#eef2f0;color:#17201e;border-color:#eef2f0}
+.essai{margin:0;padding:0 14px 14px;color:#eef2f0;font-size:.9rem;display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center}
+.essai[hidden]{display:none}
+.essai button{border:1px solid #ffffff60;background:transparent;color:#eef2f0;font:600 .86rem var(--body);padding:7px 11px;border-radius:8px;cursor:pointer}
+</style>
+<section class="model" aria-label="Maquette 3D">
+  <div class="stage" id="stage">
+    <canvas id="c" aria-label="Modèle 3D de la cour arrière"></canvas>
+    <div id="labels"></div>
+    <div class="fail" id="fail">Le 3D ne peut pas s'afficher sur cet appareil. Ouvre la page dans un autre navigateur.</div>
+    <button type="button" class="night" id="night" aria-pressed="false">Voir de nuit</button>
+    <div class="zoom">
+      <button type="button" id="zin" aria-label="Zoom avant">+</button>
+      <button type="button" id="zout" aria-label="Zoom arrière">−</button>
+    </div>
+  </div>
+  <div class="views" id="views">
+    <button type="button" data-v="ensemble" aria-pressed="true">Vue d'ensemble</button>
+    <button type="button" data-v="piscine" aria-pressed="false">Piscine</button>
+    <button type="button" data-v="terrasse" aria-pressed="false">Marches et terrasse</button>
+    <button type="button" data-v="pergola" aria-pressed="false">Pergola</button>
+    <button type="button" data-v="porte" aria-pressed="false">Depuis la porte-patio</button>
+    <button type="button" data-v="allee" aria-pressed="false">Côté gauche</button>
+    <button type="button" data-v="droite" aria-pressed="false">Côté droit</button>
+    <button type="button" data-v="avant" aria-pressed="false">Avant</button>
+    <button type="button" data-v="dessus" aria-pressed="false">Vue de dessus</button>
+    <button type="button" data-v="couches" aria-pressed="false">Couches de base</button>
+  </div>
+  <p class="essai" id="essai" hidden><span id="essai-txt"></span><button type="button" id="essai-reset">Revenir à la proposition</button></p>
+</section>
+
+<style>
+.specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin:0}
+.specs div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.specs dt{color:var(--muted);font-size:.82rem}
+.specs dd{margin:2px 0 0;font:700 1.15rem var(--display);font-variant-numeric:tabular-nums}
+.specs small{display:block;font:400 .82rem var(--body);color:var(--muted)}
+h2{font-size:1.15rem;font-weight:700}
+</style>
+<section>
+  <h2>Votre projet en bref</h2>
+  <dl class="specs" style="margin-top:10px">
+    <div><dt>Contour de piscine</dt><dd>388 pi²<small>pavé-uni Blu 60 mm, Gris Calcaire (Shale Grey)</small></dd></div>
+    <div><dt>Couronnement de piscine</dt><dd>64 pi lin.<small>piscine de 12 × 20 pi, Raffinato lisse 60 mm, Noir Onyx</small></dd></div>
+    <div><dt>Zone pergola</dt><dd>350 pi²<small>pavé-uni Blu 60 mm, en descendant des marches</small></dd></div>
+    <div><dt>Côté droit de la maison</dt><dd>26 × 8 pi<small>208 pi² de pavé-uni, zone hockey</small></dd></div>
+    <div><dt>Trottoir à gauche</dt><dd>50 pi²<small>pavé-uni, après retrait des vieilles dalles</small></dd></div>
+    <div><dt>Marches et palier</dt><dd>3 × 7 pi<small>palier devant la porte-patio et 5 contremarches, muret et couronnement Raffinato, sur dalle de béton</small></dd></div>
+    <div><dt>Clôture en verre</dt><dd>25 pi<small>4 pi de haut, verre 12 mm sur spigots, 1 porte</small></dd></div>
+    <div><dt>Clôture avant droite</dt><dd>10 pi<small>6 pi de haut, ornementale, 1 porte, pour refermer l'enceinte de la piscine</small></dd></div>
+    <div><dt>Galets de rivière</dt><dd>100 + 146 pi²<small>zone propreté à l'arrière et zone drainante pour le chien</small></dd></div>
+    <div><dt>Plantation</dt><dd>400 pi²<small>plates-bandes avec paillis, haie de cèdres pour l'intimité, 60 pi de bordure d'aluminium</small></dd></div>
+    <div><dt>Muret à l'avant</dt><dd>≈ 30 pi<small>1,5 pi de haut, blocs Raffinato avec couronnement</small></dd></div>
+    <div><dt>Éclairage et tourbe</dt><dd>20 lumières<small>tourbe Kentucky à l'avant et à l'arrière. Bouton « Voir de nuit »</small></dd></div>
+  </dl>
+</section>
+
+<style>
+.cat-intro{margin:6px 0 12px;color:var(--muted);max-width:65ch}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.filters button{border:1px solid var(--line);background:var(--card);color:var(--ink);font:600 .9rem var(--body);padding:8px 13px;border-radius:999px;cursor:pointer}
+.filters button[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.prod{background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
+.prod svg{display:block;width:100%;height:84px;background:var(--bg)}
+.prod img{display:block;width:100%;height:150px;object-fit:cover;background:var(--tile)}
+.colname{font-size:.86rem}
+.dots{display:flex;flex-wrap:wrap;gap:8px}
+.dot{width:30px;height:30px;padding:0;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.dot[aria-pressed="true"]{box-shadow:0 0 0 2px var(--pool)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags:empty{display:none}
+.shownTag{background:var(--ink);color:var(--bg)}
+.apply{align-self:flex-start;margin-top:4px;border:1px solid var(--pool);background:transparent;color:var(--pool);font:600 .88rem var(--body);padding:8px 12px;border-radius:8px;cursor:pointer}
+.apply:disabled{border-color:var(--line);color:var(--muted);cursor:default}
+.prod .body{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.prod h3{margin:0;font:700 1.05rem var(--display)}
+.prod .kind{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
+.prod p{margin:0;font-size:.92rem}
+.prod .fmt{font-size:.84rem;color:var(--muted)}
+.prod.pick{border-color:var(--pool);box-shadow:0 0 0 1px var(--pool)}
+.pickTag{align-self:flex-start;background:var(--pool);color:#fff;font:600 .76rem var(--body);padding:2px 8px;border-radius:999px}
+.cat-note{margin:14px 0 0;font-size:.86rem;color:var(--muted);max-width:70ch}
+.cat-note a{color:var(--pool)}
+</style>
+<section aria-labelledby="cat-h">
+  <h2 id="cat-h">Catalogue Techo-Bloc</h2>
+  <p class="cat-intro">Les dalles, pavés et murets Techo-Bloc, avec toutes les couleurs de notre bibliothèque. Touchez une pastille pour voir la couleur, puis « Voir ce sol dans la maquette » pour l'essayer dans votre cour. Si un produit ou une teinte vous plaît plus que celui du plan, dites-le-nous.</p>
+  <div class="filters" id="filters" role="group" aria-label="Filtrer par catégorie"></div>
+  <div class="cat" id="cat"></div>
+  <p class="cat-note">Les images sont des textures de produits fournies par Techo-Bloc ; les couronnements et les marches sont montrés en schéma. Les couleurs à l'écran sont indicatives et la taille des pavés dans la maquette est approximative : demandez à voir un échantillon avant de choisir. La gamme complète et les fiches techniques sont sur <a href="https://www.techo-bloc.com" rel="noopener">techo-bloc.com</a>. Disponibilité, couleurs et prix à confirmer avec le détaillant. Les noms de produits appartiennent à Techo-Bloc ; cette page n'est pas produite par Techo-Bloc.</p>
+</section>
+
+<style>
+.check{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:10px;padding:14px 16px}
+.check ul{margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;max-width:65ch}
+</style>
+<section class="check">
+  <h2>À confirmer avant les travaux</h2>
+  <ul>
+    <li><strong>Fil électrique au-dessus de la piscine.</strong> Le fil qui relie le poteau à la maison traverse le côté de la cour où se trouve la piscine. Il doit être déplacé ou enfoui, ou la piscine déplacée. Ce point est à valider avec le fournisseur d'électricité avant de creuser.</li>
+    <li><strong>Règlement municipal et permis.</strong> Le mur arrière de la maison, la clôture en verre et la clôture avant droite ferment l'enceinte de la piscine. Les règles sur les fenêtres de ce côté, la hauteur des clôtures et les portes à fermeture automatique sont à vérifier auprès de la municipalité.</li>
+    <li><strong>Emplacements à valider ensemble.</strong> La proposition ne précise pas où vont la zone de galets pour le chien, la zone de galets à l'arrière, le muret avant et la pergola. La maquette les place à titre indicatif.</li>
+    <li><strong>Mesures et matériaux.</strong> La maquette est faite à partir de photos. Les dimensions, les quantités et le choix des plantes seront confirmés sur place.</li>
+  </ul>
+  <p style="margin:12px 0 0;color:var(--muted);font-size:.92rem">Des questions ou des changements à demander ? Parlez-en à votre représentant Boréal Paysagiste.</p>
+</section>
+
+</div>
+
+<script>
+(function(){
+  var CATS = [['tous', 'Tous'], ['dalle', 'Dalles'], ['pave', 'Pavés'], ['mur', 'Murets'], ['cour', 'Couronnements'], ['marche', 'Marches']];
+  var KIND = {dalle: 'Dalle', pave: 'Pavé', mur: 'Muret', cour: 'Couronnement', marche: 'Marche'};
+  // P is filled by scripts/prepare_images.py from assets/catalogue.json.
+  // n: name, s: slug, c: category, g: sketch type (drawn when a product has no image), d: description, f: formats,
+  // pick: used in the plan, cols: [{n: colour name, u: image path or data URI, h: average colour}], def: colour shown first
+  var P = [{"n":"Industria","s":"industria","c":"dalle","g":"grand","d":"Grande dalle lisse aux lignes droites, d'allure moderne. C'est celle du plan, en 600 × 900 mm.","f":"600 × 900 mm, 60 mm d'épaisseur. Aussi offerte en 100 mm et en plusieurs teintes de gris, beige, brun et noir.","pick":1,"cols":[{"n":"Beige Cream","h":"#d8d1bd","t":{"i":0,"ph":569,"w":8.86,"h":7.88},"u":"img/cat/industria__beige-cream.jpg"},{"n":"Caffe Crema","h":"#ccbda4","t":{"i":1,"ph":640,"w":11.8,"h":11.8},"u":"img/cat/industria__caffe-crema.jpg"},{"n":"Chestnut Brown","h":"#867662","t":{"i":2,"ph":569,"w":8.86,"h":7.88},"u":"img/cat/industria__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#babab8","t":{"i":3,"ph":569,"w":8.86,"h":7.88},"u":"img/cat/industria__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#616162","t":{"i":4,"ph":569,"w":8.86,"h":7.88},"u":"img/cat/industria__onyx-black.jpg"},{"n":"Salt & Pepper","h":"#d2d2d4","t":{"i":5,"ph":640,"w":8.86,"h":8.86},"u":"img/cat/industria__salt-pepper.jpg"},{"n":"Shale Grey","h":"#9c988f","t":{"i":6,"ph":569,"w":8.86,"h":7.88},"u":"img/cat/industria__shale-grey.jpg"},{"n":"Silver Granite","h":"#bbbcc0","t":{"i":7,"ph":640,"w":8.86,"h":8.86},"u":"img/cat/industria__silver-granite.jpg"}],"def":3,"tu":"img/sol/sol-industria.jpg"},{"n":"Blu 60","s":"blu-60","c":"dalle","g":"mod","d":"Dalle modulaire en plusieurs formats, finis lisse, ardoise ou poli. Un classique pour les terrasses et les tours de piscine.","f":"60 mm, trois formats combinés.","pick":0,"cols":[{"n":"Beige Cream","h":"#bfbaad","t":{"i":0,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/blu-60__beige-cream.jpg"},{"n":"Caffe Crema","h":"#d2c3b2","t":{"i":1,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/blu-60__caffe-crema.jpg"},{"n":"Champlain Grey","h":"#8f847c","t":{"i":2,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/blu-60__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#866f5b","t":{"i":3,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/blu-60__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#dbd7ce","t":{"i":4,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/blu-60__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#4e4e4c","t":{"i":5,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/blu-60__onyx-black.jpg"},{"n":"Sandlewood","h":"#a9947f","t":{"i":6,"ph":636,"w":4.3,"h":4.27},"u":"img/cat/blu-60__sandlewood.jpg"},{"n":"Shale Grey","h":"#86817b","t":{"i":7,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/blu-60__shale-grey.jpg"}],"def":4,"tu":"img/sol/sol-blu-60.jpg"},{"n":"Para","s":"para","c":"dalle","g":"grand","d":"Très grande dalle au fini ultra-lisse, avec des joints fins pour un rendu contemporain.","f":"Grands formats rectangulaires et carrés.","pick":0,"cols":[{"n":"Beige Cream","h":"#c1b7a7","t":{"i":0,"ph":640,"w":3.28,"h":3.28},"u":"img/cat/para__beige-cream.jpg"},{"n":"Caffe Crema","h":"#dbc8b0","t":{"i":1,"ph":640,"w":3.28,"h":3.28},"u":"img/cat/para__caffe-crema.jpg"},{"n":"Greyed Nickel","h":"#b0aca5","t":{"i":2,"ph":640,"w":3.28,"h":3.28},"u":"img/cat/para__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#515150","t":{"i":3,"ph":640,"w":3.28,"h":3.28},"u":"img/cat/para__onyx-black.jpg"},{"n":"Silver Granite","h":"#b8b9bd","t":{"i":4,"ph":640,"w":3.28,"h":3.28},"u":"img/cat/para__silver-granite.jpg"}],"def":2,"tu":"img/sol/sol-para.jpg"},{"n":"Borealis","s":"borealis","c":"dalle","g":"planche","d":"Dalle de béton à l'apparence de planches de bois, sans l'entretien du bois.","f":"Planches longues, deux largeurs.","pick":0,"cols":[{"n":"Hazelnut Brandy","h":"#918273","t":{"i":0,"ph":640,"w":7.5,"h":7.5},"u":"img/cat/borealis__hazelnut-brandy.jpg"},{"n":"Riviera","h":"#94989d","t":{"i":1,"ph":640,"w":7.5,"h":7.5},"u":"img/cat/borealis__riviera.jpg"},{"n":"Smoked Pine","h":"#6c5f55","t":{"i":2,"ph":640,"w":7.5,"h":7.5},"u":"img/cat/borealis__smoked-pine.jpg"}],"def":0,"tu":"img/sol/sol-borealis.jpg"},{"n":"Aberdeen","s":"aberdeen","c":"dalle","g":"mod","d":"Dalle à l'allure de pierre naturelle, pour les terrasses, allées et tours de piscine.","f":"Usage piétonnier, plusieurs formats.","pick":0,"cols":[{"n":"Azzurro","h":"#6c7578","t":{"i":0,"ph":640,"w":13,"h":13.0},"u":"img/cat/aberdeen__azzurro.jpg"},{"n":"Rock Garden Brown","h":"#9a8c80","t":{"i":1,"ph":640,"w":13,"h":13.0},"u":"img/cat/aberdeen__rock-garden-brown.jpg"}],"def":0,"tu":"img/sol/sol-aberdeen.jpg"},{"n":"Travertina Raw","s":"travertina-raw","c":"dalle","g":"mod","d":"Dalle qui reprend le grain du travertin, dans un fini mat.","f":"Plusieurs formats, couronnement assorti.","pick":0,"cols":[{"n":"Ivory","h":"#cdc2b4","t":{"i":0,"ph":366,"w":9,"h":5.14},"u":"img/cat/travertina-raw__ivory.jpg"},{"n":"Riviera","h":"#9d9ea2","t":{"i":1,"ph":366,"w":9,"h":5.14},"u":"img/cat/travertina-raw__riviera.jpg"},{"n":"Rock Garden Brown","h":"#ab9e91","t":{"i":2,"ph":366,"w":9,"h":5.14},"u":"img/cat/travertina-raw__rock-garden-brown.jpg"}],"def":0,"tu":"img/sol/sol-travertina-raw.jpg"},{"n":"Industria Flora","s":"industria-flora","c":"dalle","g":"carre","d":"Dalle carrée à motifs floraux d'inspiration méditerranéenne, à utiliser en accent ou en tapis.","f":"600 × 600 mm, 60 mm.","pick":0,"cols":[{"n":"Beige Cream","h":"#d2ccb8","t":{"i":0,"ph":640,"w":7.87,"h":7.87},"u":"img/cat/industria-flora__beige-cream.jpg"},{"n":"Greyed Nickel","h":"#bcbcb9","t":{"i":1,"ph":640,"w":7.87,"h":7.87},"u":"img/cat/industria-flora__greyed-nickel.jpg"}],"def":1,"tu":"img/sol/sol-industria-flora.jpg"},{"n":"Hexa 60","s":"hexa-60","c":"dalle","g":"hexa","d":"Dalle hexagonale pour un motif en nid d'abeille.","f":"60 mm.","pick":0,"cols":[{"n":"Beige Cream","h":"#c6bead","t":{"i":0,"ph":594,"w":7,"h":6.5},"u":"img/cat/hexa-60__beige-cream.jpg"},{"n":"Caffe Crema","h":"#bfb098","t":{"i":1,"ph":387,"w":7,"h":4.24},"u":"img/cat/hexa-60__caffe-crema.jpg"},{"n":"Chestnut Brown","h":"#89725d","t":{"i":2,"ph":594,"w":7,"h":6.5},"u":"img/cat/hexa-60__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#c4c2b7","t":{"i":3,"ph":594,"w":7,"h":6.5},"u":"img/cat/hexa-60__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#4b4b4b","t":{"i":4,"ph":594,"w":7,"h":6.5},"u":"img/cat/hexa-60__onyx-black.jpg"},{"n":"Shale Grey","h":"#827d77","t":{"i":5,"ph":594,"w":7,"h":6.5},"u":"img/cat/hexa-60__shale-grey.jpg"}],"def":3,"tu":"img/sol/sol-hexa-60.jpg"},{"n":"Blu 80","s":"blu-80","c":"pave","g":"mod","d":"La version 80 mm du Blu, conçue pour les entrées et la circulation automobile.","f":"80 mm, formats modulaires, finis lisse, ardoise ou poli.","pick":0,"cols":[{"n":"Beige Cream","h":"#c0b09f","t":{"i":0,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-80__beige-cream.jpg"},{"n":"Champlain Grey","h":"#a28f80","t":{"i":1,"ph":640,"w":7.6,"h":7.6},"u":"img/cat/blu-80__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#98836c","t":{"i":2,"ph":640,"w":7.6,"h":7.6},"u":"img/cat/blu-80__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#bcb7b3","t":{"i":3,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-80__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#6e6e73","t":{"i":4,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-80__onyx-black.jpg"},{"n":"Sandlewood","h":"#a9947f","t":{"i":5,"ph":640,"w":7.6,"h":7.6},"u":"img/cat/blu-80__sandlewood.jpg"},{"n":"Shale Grey","h":"#98948f","t":{"i":6,"ph":640,"w":7.6,"h":7.6},"u":"img/cat/blu-80__shale-grey.jpg"}],"def":3,"tu":"img/sol/sol-blu-80.jpg"},{"n":"Villagio","s":"villagio","c":"pave","g":"pave","d":"Pavé d'allure ancienne inspiré des vieilles rues de Montréal.","f":"Plusieurs dimensions, convient aux courbes et aux bordures.","pick":0,"cols":[{"n":"Champlain Grey","h":"#7d766e","t":{"i":0,"ph":640,"w":6,"h":6.0},"u":"img/cat/villagio__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#7d6d5f","t":{"i":1,"ph":640,"w":6,"h":6.0},"u":"img/cat/villagio__chestnut-brown.jpg"},{"n":"Chocolate Brown","h":"#655a50","t":{"i":2,"ph":640,"w":6,"h":6.0},"u":"img/cat/villagio__chocolate-brown.jpg"},{"n":"Merlot","h":"#785954","t":{"i":3,"ph":640,"w":6,"h":6.0},"u":"img/cat/villagio__merlot.jpg"},{"n":"Onyx Black","h":"#545251","t":{"i":4,"ph":640,"w":6,"h":6.0},"u":"img/cat/villagio__onyx-black.jpg"},{"n":"Sandlewood","h":"#8e7c69","t":{"i":5,"ph":640,"w":6,"h":6.0},"u":"img/cat/villagio__sandlewood.jpg"},{"n":"Shale Grey","h":"#807a75","t":{"i":6,"ph":640,"w":6,"h":6.0},"u":"img/cat/villagio__shale-grey.jpg"}],"def":6,"tu":"img/sol/sol-villagio.jpg"},{"n":"Antika","s":"antika","c":"pave","g":"pave","d":"Pavé aux formes irrégulières qui s'emboîtent, pour un effet de pierre posée à la main.","f":"Terrasses, allées et entrées.","pick":0,"cols":[{"n":"Chestnut Brown","h":"#947a60","t":{"i":0,"ph":612,"w":5,"h":4.78},"u":"img/cat/antika__chestnut-brown.jpg"},{"n":"Chocolate Brown","h":"#61584f","t":{"i":1,"ph":637,"w":5,"h":4.98},"u":"img/cat/antika__chocolate-brown.jpg"},{"n":"Onyx Black","h":"#51504d","t":{"i":2,"ph":649,"w":5,"h":5.07},"u":"img/cat/antika__onyx-black.jpg"},{"n":"Sandlewood","h":"#82725e","t":{"i":3,"ph":640,"w":5,"h":5.0},"u":"img/cat/antika__sandlewood.jpg"},{"n":"Shale Grey","h":"#837d75","t":{"i":4,"ph":640,"w":5,"h":5.0},"u":"img/cat/antika__shale-grey.jpg"}],"def":4,"tu":"img/sol/sol-antika.jpg"},{"n":"Victorien","s":"victorien","c":"pave","g":"brique","d":"Pavé rectangulaire de format brique, pour les motifs en chevrons et les bordures.","f":"60 mm en résidentiel, version perméable offerte.","pick":0,"cols":[{"n":"Onyx Black","h":"#535152","t":{"i":0,"ph":640,"w":2,"h":2.0},"u":"img/cat/victorien__onyx-black.jpg"},{"n":"Shale Grey","h":"#7c7a7b","t":{"i":1,"ph":640,"w":2,"h":2.0},"u":"img/cat/victorien__shale-grey.jpg"}],"def":1,"tu":"img/sol/sol-victorien.jpg"},{"n":"Mista","s":"mista","c":"pave","g":"mod","d":"Pavé en plusieurs formats pour les entrées et les terrasses.","f":"Pose aléatoire ou modulaire, option perméable.","pick":0,"cols":[{"n":"Champlain Grey","h":"#9d968f","t":{"i":0,"ph":640,"w":7,"h":7.0},"u":"img/cat/mista__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#87725f","t":{"i":1,"ph":640,"w":7,"h":7.0},"u":"img/cat/mista__chestnut-brown.jpg"},{"n":"Sandlewood","h":"#968371","t":{"i":2,"ph":640,"w":7,"h":7.0},"u":"img/cat/mista__sandlewood.jpg"},{"n":"Shale Grey","h":"#93908c","t":{"i":3,"ph":640,"w":7,"h":7.0},"u":"img/cat/mista__shale-grey.jpg"}],"def":3,"tu":"img/sol/sol-mista.jpg"},{"n":"Eva","s":"eva","c":"pave","g":"brique","d":"Pavé d'allure traditionnelle, l'option économique de la gamme.","f":"Terrasses et allées.","pick":0,"cols":[{"n":"Champlain Grey","h":"#887a6c","t":{"i":0,"ph":640,"w":6.3,"h":6.3},"u":"img/cat/eva__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#897765","t":{"i":1,"ph":640,"w":6.3,"h":6.3},"u":"img/cat/eva__chestnut-brown.jpg"},{"n":"Onyx Black","h":"#484745","t":{"i":2,"ph":640,"w":6.3,"h":6.3},"u":"img/cat/eva__onyx-black.jpg"},{"n":"Sandlewood","h":"#9a836d","t":{"i":3,"ph":640,"w":5.5,"h":5.5},"u":"img/cat/eva__sandlewood.jpg"},{"n":"Shale Grey","h":"#928d86","t":{"i":4,"ph":640,"w":6.3,"h":6.3},"u":"img/cat/eva__shale-grey.jpg"}],"def":4,"tu":"img/sol/sol-eva.jpg"},{"n":"Raffinato","s":"raffinato","c":"mur","g":"mur","d":"Muret lisse aux lignes épurées. La collection comprend aussi un couronnement, une bordure et une marche assortis.","f":"Double face.","pick":0,"cols":[{"n":"Beige Cream","h":"#bbae9d","u":"img/cat/raffinato__beige-cream.jpg"},{"n":"Caffe Crema","h":"#b1a28f","u":"img/cat/raffinato__caffe-crema.jpg"},{"n":"Greyed Nickel","h":"#aba6a0","u":"img/cat/raffinato__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#545351","u":"img/cat/raffinato__onyx-black.jpg"},{"n":"Shale Grey","h":"#968f87","u":"img/cat/raffinato__shale-grey.jpg"}],"def":2},{"n":"Mini-Creta Architectural","s":"mini-creta-architectural","c":"mur","g":"mur","d":"Mur de soutènement aux arêtes nettes, la version moderne du Mini-Creta.","f":"Double face, pilier assorti.","pick":0,"cols":[{"n":"Caffe Crema","h":"#a5947d","u":"img/cat/mini-creta-architectural__caffe-crema.jpg"},{"n":"Champlain Grey","h":"#848281","u":"img/cat/mini-creta-architectural__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#756555","u":"img/cat/mini-creta-architectural__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#95928f","u":"img/cat/mini-creta-architectural__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#54534f","u":"img/cat/mini-creta-architectural__onyx-black.jpg"},{"n":"Sandlewood","h":"#87735f","u":"img/cat/mini-creta-architectural__sandlewood.jpg"},{"n":"Shale Grey","h":"#7e7c72","u":"img/cat/mini-creta-architectural__shale-grey.jpg"}],"def":3},{"n":"Graphix","s":"graphix","c":"mur","g":"mur","d":"Muret double face de style contemporain.","f":"Couronnement réversible assorti.","pick":0,"cols":[{"n":"Beige Cream","h":"#b9b0a3","u":"img/cat/graphix__beige-cream.jpg"},{"n":"Greyed Nickel","h":"#bbb5ae","u":"img/cat/graphix__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#5a5752","u":"img/cat/graphix__onyx-black.jpg"}],"def":1},{"n":"Prescott","s":"prescott","c":"mur","g":"mur","d":"Muret double face de style rustique.","f":"Foyer extérieur assorti.","pick":0,"cols":[{"n":"Riviera","h":"#797773","u":"img/cat/prescott__riviera.jpg"},{"n":"Rock Garden Brown","h":"#766252","u":"img/cat/prescott__rock-garden-brown.jpg"},{"n":"Victoria","h":"#928d83","u":"img/cat/prescott__victoria.jpg"}],"def":0},{"n":"Borealis, muret et bordure","s":"borealis-muret-et-bordure","c":"mur","g":"planche","d":"Muret et bordure à l'apparence de bois, assortis à la dalle Borealis.","f":"Double face.","pick":0,"cols":[{"n":"Hazelnut Brandy","h":"#847970","u":"img/cat/borealis-muret-et-bordure__hazelnut-brandy.jpg"},{"n":"Smoked Pine","h":"#79695f","u":"img/cat/borealis-muret-et-bordure__smoked-pine.jpg"}],"def":0},{"n":"Bullnose Grande","s":"bullnose-grande","c":"cour","g":"cour","d":"Couronnement long à bord arrondi et fini poli, pensé pour les contours de piscine et les murets-bancs.","f":"Margelle de piscine, dessus de muret, marche.","pick":0,"cols":[],"def":0},{"n":"Raffinato, couronnement","s":"raffinato-couronnement","c":"cour","g":"cour","d":"Couronnement lisse et droit, utilisable comme margelle de piscine ou comme giron de marche.","f":"356 × 711 mm, 60 mm. Les couleurs sont celles du muret Raffinato, de la même collection.","pick":0,"cols":[{"n":"Beige Cream","h":"#c2b5a4","t":{"i":0},"u":"img/cat/raffinato-couronnement__beige-cream.jpg"},{"n":"Caffe Crema","h":"#a69885","t":{"i":1},"u":"img/cat/raffinato-couronnement__caffe-crema.jpg"},{"n":"Greyed Nickel","h":"#b3aea8","t":{"i":2},"u":"img/cat/raffinato-couronnement__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#585755","t":{"i":3},"u":"img/cat/raffinato-couronnement__onyx-black.jpg"},{"n":"Shale Grey","h":"#8a8582","t":{"i":4},"u":"img/cat/raffinato-couronnement__shale-grey.jpg"}],"def":2,"capu":"img/sol/raffinato-cap.jpg","wallu":"img/sol/raffinato-wall.jpg"},{"n":"Sandstone, margelle","s":"sandstone-margelle","c":"cour","g":"cour","d":"Margelle en pierre naturelle de la collection Pierre naturelle, en beige ou en gris.","f":"Bord droit ou arrondi.","pick":0,"cols":[],"def":0},{"n":"Röcka","s":"rocka","c":"marche","g":"marche","d":"Grande marche monobloc à l'allure de pierre naturelle.","f":"Plusieurs longueurs.","pick":0,"cols":[],"def":0},{"n":"Raffinato, marche","s":"raffinato-marche","c":"marche","g":"marche","d":"Marche monobloc lisse et moderne, assortie au muret Raffinato.","f":"S'agence aux dalles lisses comme l'Industria.","pick":0,"cols":[],"def":0},{"n":"Borealis, marche","s":"borealis-marche","c":"marche","g":"marche","d":"Marche monobloc à l'apparence de bois.","f":"Assortie à la dalle Borealis.","pick":0,"cols":[],"def":0},{"n":"Aquastorm","s":"aquastorm","c":"pave","g":"mod","d":"Pavé alvéolé perméable, à remplir de gazon ou de pierre.","f":"","pick":0,"cols":[{"n":"Grey","h":"#7a9661","t":{"i":0,"ph":640,"w":5.5,"h":5.5},"u":"img/cat/aquastorm__grey.jpg"}],"def":0,"tu":"img/sol/sol-aquastorm.jpg"},{"n":"Blu 6 × 13","s":"blu-6x13","c":"pave","g":"mod","d":"Le Blu en format rectangulaire 6 × 13 po, pour les chevrons, les bandes et les contours.","f":"Finis : ardoise, lisse.","pick":0,"cols":[{"n":"Beige Cream","h":"#b7b3a3","t":{"i":0,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-6x13__beige-cream.jpg"},{"n":"Caffe Crema","h":"#cabba3","t":{"i":1,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-6x13__caffe-crema.jpg"},{"n":"Champlain Grey","h":"#8a8177","t":{"i":2,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-6x13__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#85725f","t":{"i":3,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-6x13__chestnut-brown.jpg"},{"n":"Chocolate Brown","h":"#756760","t":{"i":4,"ph":1274,"w":1.08,"h":2.15},"u":"img/cat/blu-6x13__chocolate-brown.jpg"},{"n":"Greyed Nickel","h":"#c1bcb4","t":{"i":5,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-6x13__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#565551","t":{"i":6,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-6x13__onyx-black.jpg"},{"n":"Sandlewood","h":"#9a806a","t":{"i":7,"ph":640,"w":9.7,"h":9.7},"u":"img/cat/blu-6x13__sandlewood.jpg"},{"n":"Shale Grey","h":"#9d9791","t":{"i":8,"ph":640,"w":5,"h":5.0},"u":"img/cat/blu-6x13__shale-grey.jpg"}],"def":5,"tu":"img/sol/sol-blu-6x13.jpg"},{"n":"Diamond","s":"diamond","c":"pave","g":"mod","d":"Pavé en losange, pour des motifs cubiques.","f":"Finis : Granitex, lisse.","pick":0,"cols":[{"n":"Beige Cream","h":"#c5bcad","t":{"i":0,"ph":606,"w":6.5,"h":6.16},"u":"img/cat/diamond__beige-cream.jpg"},{"n":"Chestnut Brown","h":"#89725d","t":{"i":1,"ph":606,"w":6.5,"h":6.16},"u":"img/cat/diamond__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#a4a19c","t":{"i":2,"ph":606,"w":6.5,"h":6.16},"u":"img/cat/diamond__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#464543","t":{"i":3,"ph":606,"w":6.5,"h":6.16},"u":"img/cat/diamond__onyx-black.jpg"},{"n":"Shale Grey","h":"#7a766f","t":{"i":4,"ph":606,"w":6.5,"h":6.16},"u":"img/cat/diamond__shale-grey.jpg"}],"def":2,"tu":"img/sol/sol-diamond.jpg"},{"n":"Hydra","s":"hydra","c":"pave","g":"mod","d":"Pavé Techo-Bloc, offert en 3 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Chestnut Brown","h":"#8c7966","t":{"i":0,"ph":640,"w":4,"h":4.0},"u":"img/cat/hydra__chestnut-brown.jpg"},{"n":"Grey","h":"#888074","t":{"i":1,"ph":640,"w":4,"h":4.0},"u":"img/cat/hydra__grey.jpg"},{"n":"Shale Grey","h":"#94918d","t":{"i":2,"ph":640,"w":4,"h":4.0},"u":"img/cat/hydra__shale-grey.jpg"}],"def":2,"tu":"img/sol/sol-hydra.jpg"},{"n":"Linea","s":"linea","c":"pave","g":"mod","d":"Pavé Techo-Bloc, offert en 6 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Champlain Grey","h":"#897a6f","t":{"i":0,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/linea__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#877360","t":{"i":1,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/linea__chestnut-brown.jpg"},{"n":"Chocolate Brown","h":"#61544c","t":{"i":2,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/linea__chocolate-brown.jpg"},{"n":"Onyx Black","h":"#575757","t":{"i":3,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/linea__onyx-black.jpg"},{"n":"Sandlewood","h":"#9f8772","t":{"i":4,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/linea__sandlewood.jpg"},{"n":"Shale Grey","h":"#99928f","t":{"i":5,"ph":640,"w":6.5,"h":6.5},"u":"img/cat/linea__shale-grey.jpg"}],"def":5,"tu":"img/sol/sol-linea.jpg"},{"n":"Mika","s":"mika","c":"pave","g":"mod","d":"Pavé très texturé de 4 × 11 po inspiré de la brique d'argile, offert en version perméable.","f":"","pick":0,"cols":[{"n":"Ivory","h":"#c7bca8","t":{"i":0,"ph":640,"w":3.7,"h":3.7},"u":"img/cat/mika__ivory.jpg"},{"n":"Onyx Black","h":"#525252","t":{"i":1,"ph":640,"w":3.7,"h":3.7},"u":"img/cat/mika__onyx-black.jpg"},{"n":"Rock Garden Brown","h":"#afa397","t":{"i":2,"ph":640,"w":3.7,"h":3.7},"u":"img/cat/mika__rock-garden-brown.jpg"}],"def":0,"tu":"img/sol/sol-mika.jpg"},{"n":"Pure","s":"pure","c":"pave","g":"mod","d":"Pavé perméable.","f":"","pick":0,"cols":[{"n":"Champlain Grey","h":"#9e9186","t":{"i":0,"ph":650,"w":3,"h":3.05},"u":"img/cat/pure__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#a28f81","t":{"i":1,"ph":650,"w":3,"h":3.05},"u":"img/cat/pure__chestnut-brown.jpg"},{"n":"Sandlewood","h":"#b09b8c","t":{"i":2,"ph":650,"w":3,"h":3.05},"u":"img/cat/pure__sandlewood.jpg"},{"n":"Shale Grey","h":"#9d9691","t":{"i":3,"ph":650,"w":3,"h":3.05},"u":"img/cat/pure__shale-grey.jpg"}],"def":3,"tu":"img/sol/sol-pure.jpg"},{"n":"Saint Oxford","s":"saint-oxford","c":"pave","g":"mod","d":"Pavé Techo-Bloc, offert en 4 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Bordeaux Red","h":"#574240","t":{"i":0,"ph":529,"w":4.4,"h":3.64},"u":"img/cat/saint-oxford__bordeaux-red.jpg"},{"n":"Sepia Brown","h":"#615a53","t":{"i":1,"ph":529,"w":4.4,"h":3.64},"u":"img/cat/saint-oxford__sepia-brown.jpg"},{"n":"Midnight Grey","h":"#565554","t":{"i":2,"ph":529,"w":4.4,"h":3.64},"u":"img/cat/saint-oxford__midnight-grey.jpg"},{"n":"Onyx Black","h":"#2a2a2a","t":{"i":3,"ph":529,"w":4.4,"h":3.64},"u":"img/cat/saint-oxford__onyx-black.jpg"}],"def":2,"tu":"img/sol/sol-saint-oxford.jpg"},{"n":"Sleek","s":"sleek","c":"pave","g":"mod","d":"Pavé Techo-Bloc, offert en 8 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Beige Cream","h":"#cdc5b3","t":{"i":0,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/sleek__beige-cream.jpg"},{"n":"Caffe Crema","h":"#d0bda5","t":{"i":1,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/sleek__caffe-crema.jpg"},{"n":"Champlain Grey","h":"#978d86","t":{"i":2,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/sleek__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#927c67","t":{"i":3,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/sleek__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#b6b3ac","t":{"i":4,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/sleek__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#575654","t":{"i":5,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/sleek__onyx-black.jpg"},{"n":"Shale Grey","h":"#9b938c","t":{"i":6,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/sleek__shale-grey.jpg"},{"n":"Silver Granite","h":"#babbbf","t":{"i":7,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/sleek__silver-granite.jpg"}],"def":4,"tu":"img/sol/sol-sleek.jpg"},{"n":"Squadra","s":"squadra","c":"pave","g":"mod","d":"Pavé Techo-Bloc, offert en 4 couleurs dans la bibliothèque 2026.","f":"Finis : ardoise.","pick":0,"cols":[{"n":"Chestnut Brown","h":"#897157","t":{"i":0,"ph":640,"w":6,"h":6.0},"u":"img/cat/squadra__chestnut-brown.jpg"},{"n":"Merlot","h":"#7c5242","t":{"i":1,"ph":640,"w":6,"h":6.0},"u":"img/cat/squadra__merlot.jpg"},{"n":"Onyx Black","h":"#4e4e4c","t":{"i":2,"ph":640,"w":6,"h":6.0},"u":"img/cat/squadra__onyx-black.jpg"},{"n":"Shale Grey","h":"#827f77","t":{"i":3,"ph":640,"w":6,"h":6.0},"u":"img/cat/squadra__shale-grey.jpg"}],"def":3,"tu":"img/sol/sol-squadra.jpg"},{"n":"Terrazzo, pavé","s":"terrazzo-pave","c":"pave","g":"mod","d":"La version pavé du Terrazzo, en quatre teintes.","f":"","pick":0,"cols":[{"n":"Stardust Beige","h":"#d6d3ca","t":{"i":0,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/terrazzo-pave__stardust-beige.jpg"},{"n":"Meteor Black","h":"#7a7b7f","t":{"i":1,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/terrazzo-pave__meteor-black.jpg"},{"n":"Moonrock Grey","h":"#aaabae","t":{"i":2,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/terrazzo-pave__moonrock-grey.jpg"},{"n":"Mineral White","h":"#dfe0e2","t":{"i":3,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/terrazzo-pave__mineral-white.jpg"}],"def":2,"tu":"img/sol/sol-terrazzo-pave.jpg"},{"n":"Travertina Raw, pavé","s":"travertina-raw-pave","c":"pave","g":"mod","d":"La version pavé du Travertina Raw, au grain de travertin.","f":"","pick":0,"cols":[{"n":"Ivory","h":"#c5b6a2","t":{"i":0,"ph":640,"w":8,"h":8.0},"u":"img/cat/travertina-raw-pave__ivory.jpg"},{"n":"Riviera","h":"#919596","t":{"i":1,"ph":640,"w":8,"h":8.0},"u":"img/cat/travertina-raw-pave__riviera.jpg"},{"n":"Rock Garden Brown","h":"#b4a89b","t":{"i":2,"ph":640,"w":8,"h":8.0},"u":"img/cat/travertina-raw-pave__rock-garden-brown.jpg"}],"def":0,"tu":"img/sol/sol-travertina-raw-pave.jpg"},{"n":"Valet","s":"valet","c":"pave","g":"mod","d":"Pavé Techo-Bloc, offert en 5 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Champlain Grey","h":"#857d75","t":{"i":0,"ph":640,"w":5.3,"h":5.3},"u":"img/cat/valet__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#836f5c","t":{"i":1,"ph":640,"w":5.3,"h":5.3},"u":"img/cat/valet__chestnut-brown.jpg"},{"n":"Onyx Black","h":"#5d5b5c","t":{"i":2,"ph":640,"w":5.3,"h":5.3},"u":"img/cat/valet__onyx-black.jpg"},{"n":"Sandlewood","h":"#86786c","t":{"i":3,"ph":640,"w":5.3,"h":5.3},"u":"img/cat/valet__sandlewood.jpg"},{"n":"Shale Grey","h":"#918d89","t":{"i":4,"ph":640,"w":5.3,"h":5.3},"u":"img/cat/valet__shale-grey.jpg"}],"def":4,"tu":"img/sol/sol-valet.jpg"},{"n":"Westmount","s":"westmount","c":"pave","g":"mod","d":"Pavé Techo-Bloc, offert en 5 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Caffe Crema","h":"#baaa98","t":{"i":0,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/westmount__caffe-crema.jpg"},{"n":"Chestnut Brown","h":"#8a7564","t":{"i":1,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/westmount__chestnut-brown.jpg"},{"n":"Merlot","h":"#7a564e","t":{"i":2,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/westmount__merlot.jpg"},{"n":"Onyx Black","h":"#545354","t":{"i":3,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/westmount__onyx-black.jpg"},{"n":"Shale Grey","h":"#908a86","t":{"i":4,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/westmount__shale-grey.jpg"}],"def":4,"tu":"img/sol/sol-westmount.jpg"},{"n":"Blu Grande","s":"blu-grande","c":"dalle","g":"mod","d":"Version grand format de la dalle Blu, avec moins de joints visibles.","f":"Finis : poli, ardoise, lisse.","pick":0,"cols":[{"n":"Beige Cream","h":"#c0bbad","t":{"i":0,"ph":577,"w":7.4,"h":6.67},"u":"img/cat/blu-grande__beige-cream.jpg"},{"n":"Caffe Crema","h":"#ccbda7","t":{"i":1,"ph":640,"w":7.4,"h":7.4},"u":"img/cat/blu-grande__caffe-crema.jpg"},{"n":"Champlain Grey","h":"#8e847a","t":{"i":2,"ph":616,"w":7.4,"h":7.12},"u":"img/cat/blu-grande__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#87725d","t":{"i":3,"ph":616,"w":7.4,"h":7.12},"u":"img/cat/blu-grande__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#d5d4cf","t":{"i":4,"ph":614,"w":7.4,"h":7.1},"u":"img/cat/blu-grande__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#69645f","t":{"i":5,"ph":383,"w":4.9,"h":2.93},"u":"img/cat/blu-grande__onyx-black.jpg"},{"n":"Sandlewood","h":"#917e69","t":{"i":6,"ph":767,"w":8.6,"h":10.3},"u":"img/cat/blu-grande__sandlewood.jpg"},{"n":"Shale Grey","h":"#9a938c","t":{"i":7,"ph":616,"w":7.4,"h":7.12},"u":"img/cat/blu-grande__shale-grey.jpg"}],"def":4,"tu":"img/sol/sol-blu-grande.jpg"},{"n":"Everest","s":"everest","c":"dalle","g":"mod","d":"Dalle HD2 aux couleurs franches et à faible absorption.","f":"Formats illustrés : 250×250, 250×500, 500×500.","pick":0,"cols":[{"n":"Caffe Crema","h":"#b8a990","t":{"i":0,"ph":640,"w":6.56,"h":6.56},"u":"img/cat/everest__caffe-crema.jpg"},{"n":"Chestnut Brown","h":"#9a7d64","t":{"i":1,"ph":640,"w":6.56,"h":6.56},"u":"img/cat/everest__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#b7b0a8","t":{"i":2,"ph":640,"w":6.56,"h":6.56},"u":"img/cat/everest__greyed-nickel.jpg"},{"n":"Merlot","h":"#9d6d55","t":{"i":3,"ph":640,"w":6.56,"h":6.56},"u":"img/cat/everest__merlot.jpg"},{"n":"Shale Grey","h":"#8b8682","t":{"i":4,"ph":640,"w":6.56,"h":6.56},"u":"img/cat/everest__shale-grey.jpg"}],"def":2,"tu":"img/sol/sol-everest.jpg"},{"n":"Inca","s":"inca","c":"dalle","g":"mod","d":"Dalle Techo-Bloc, offert en 2 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Riviera","h":"#8a9294","t":{"i":0,"ph":640,"w":9,"h":9.0},"u":"img/cat/inca__riviera.jpg"},{"n":"Victoria","h":"#b6b3b0","t":{"i":1,"ph":640,"w":9,"h":9.0},"u":"img/cat/inca__victoria.jpg"}],"def":0,"tu":"img/sol/sol-inca.jpg"},{"n":"Ocean Grande","s":"ocean-grande","c":"dalle","g":"mod","d":"Dalle Techo-Bloc, offert en 2 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Beige Cream","h":"#c5bdaa","t":{"i":0,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/ocean-grande__beige-cream.jpg"},{"n":"Greyed Nickel","h":"#aeaca7","t":{"i":1,"ph":640,"w":7.9,"h":7.9},"u":"img/cat/ocean-grande__greyed-nickel.jpg"}],"def":1,"tu":"img/sol/sol-ocean-grande.jpg"},{"n":"Sandstone, pierre naturelle","s":"sandstone","c":"dalle","g":"mod","d":"Dalle en pierre naturelle (grès), beige ou grise.","f":"Formats illustrés : 24×36.","pick":0,"cols":[{"n":"Beige","h":"#d2c2b6","t":{"i":0,"ph":640,"w":9,"h":9.0},"u":"img/cat/sandstone__beige.jpg"},{"n":"Grey","h":"#bcbec1","t":{"i":1,"ph":640,"w":9,"h":9.0},"u":"img/cat/sandstone__grey.jpg"}],"def":1,"tu":"img/sol/sol-sandstone.jpg"},{"n":"Terrazzo","s":"terrazzo","c":"dalle","g":"mod","d":"Dalle à l'aspect terrazzo, en quatre teintes.","f":"Formats illustrés : 150×600, 300×600, 600×600.","pick":0,"cols":[{"n":"Stardust Beige","h":"#dbd8ce","t":{"i":0,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/terrazzo__stardust-beige.jpg"},{"n":"Meteor Black","h":"#828388","t":{"i":1,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/terrazzo__meteor-black.jpg"},{"n":"Moonrock Grey","h":"#a8a9ad","t":{"i":2,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/terrazzo__moonrock-grey.jpg"},{"n":"Mineral White","h":"#e4e6e7","t":{"i":3,"ph":640,"w":3.94,"h":3.94},"u":"img/cat/terrazzo__mineral-white.jpg"}],"def":2,"tu":"img/sol/sol-terrazzo.jpg"},{"n":"Brandon","s":"brandon","c":"mur","g":"mur","d":"Muret double face de style rustique.","f":"","pick":0,"cols":[{"n":"Caffe Crema","h":"#b1a28b","u":"img/cat/brandon__caffe-crema.jpg"},{"n":"Champlain Grey","h":"#857f77","u":"img/cat/brandon__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#887a6a","u":"img/cat/brandon__chestnut-brown.jpg"},{"n":"Onyx Black","h":"#595859","u":"img/cat/brandon__onyx-black.jpg"},{"n":"Shale Grey","h":"#9a9490","u":"img/cat/brandon__shale-grey.jpg"}],"def":4},{"n":"G-Force","s":"g-force","c":"mur","g":"mur","d":"Muret Techo-Bloc, offert en 4 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Champlain Grey","h":"#8e8479","u":"img/cat/g-force__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#a18160","u":"img/cat/g-force__chestnut-brown.jpg"},{"n":"Sandlewood","h":"#8a745f","u":"img/cat/g-force__sandlewood.jpg"},{"n":"Shale Grey","h":"#a89c91","u":"img/cat/g-force__shale-grey.jpg"}],"def":3},{"n":"Fascia Iconic","s":"fascia-iconic","c":"mur","g":"mur","d":"Muret Techo-Bloc, offert en 4 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Onyx Black","h":"#535353","u":"img/cat/fascia-iconic__onyx-black.jpg"},{"n":"Riviera","h":"#c0bfc4","u":"img/cat/fascia-iconic__riviera.jpg"},{"n":"Rock Garden Brown","h":"#aa9b8a","u":"img/cat/fascia-iconic__rock-garden-brown.jpg"},{"n":"Victoria","h":"#c8c4b9","u":"img/cat/fascia-iconic__victoria.jpg"}],"def":0},{"n":"Pierre naturelle, muret","s":"pierre-naturelle-muret","c":"mur","g":"mur","d":"Muret en pierre naturelle, beige ou gris.","f":"","pick":0,"cols":[{"n":"Beige","h":"#d7c9bb","u":"img/cat/pierre-naturelle-muret__beige.jpg"},{"n":"Grey","h":"#c0c1c5","u":"img/cat/pierre-naturelle-muret__grey.jpg"}],"def":1},{"n":"Röcka, muret","s":"rocka-muret","c":"mur","g":"mur","d":"Muret à l'allure de pierre naturelle, assorti aux marches Röcka.","f":"","pick":0,"cols":[{"n":"Chocolate Brown","h":"#8a786b","u":"img/cat/rocka-muret__chocolate-brown.jpg"},{"n":"Riviera","h":"#adaca8","u":"img/cat/rocka-muret__riviera.jpg"},{"n":"Rock Garden Brown","h":"#b3a593","u":"img/cat/rocka-muret__rock-garden-brown.jpg"}],"def":0},{"n":"Fascia Rosemont","s":"fascia-rosemont","c":"mur","g":"mur","d":"Muret Techo-Bloc, offert en 4 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Azzurro","h":"#676b6c","u":"img/cat/fascia-rosemont__azzurro.jpg"},{"n":"Chocolate Brown","h":"#65584e","u":"img/cat/fascia-rosemont__chocolate-brown.jpg"},{"n":"Riviera","h":"#827f82","u":"img/cat/fascia-rosemont__riviera.jpg"},{"n":"Rock Garden Brown","h":"#978a80","u":"img/cat/fascia-rosemont__rock-garden-brown.jpg"}],"def":0},{"n":"Semma","s":"semma","c":"mur","g":"mur","d":"Muret Techo-Bloc, offert en 4 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Champlain Grey","h":"#847d78","u":"img/cat/semma__champlain-grey.jpg"},{"n":"Chestnut Brown","h":"#847062","u":"img/cat/semma__chestnut-brown.jpg"},{"n":"Sandlewood","h":"#7f6d5f","u":"img/cat/semma__sandlewood.jpg"},{"n":"Shale Grey","h":"#85827c","u":"img/cat/semma__shale-grey.jpg"}],"def":3},{"n":"Systema","s":"systema","c":"mur","g":"mur","d":"Muret Techo-Bloc, offert en 6 couleurs dans la bibliothèque 2026.","f":"","pick":0,"cols":[{"n":"Beige Cream","h":"#b8a890","u":"img/cat/systema__beige-cream.jpg"},{"n":"Caffe Crema","h":"#c1b39e","u":"img/cat/systema__caffe-crema.jpg"},{"n":"Chestnut Brown","h":"#7a6753","u":"img/cat/systema__chestnut-brown.jpg"},{"n":"Greyed Nickel","h":"#b7b2ac","u":"img/cat/systema__greyed-nickel.jpg"},{"n":"Onyx Black","h":"#565553","u":"img/cat/systema__onyx-black.jpg"},{"n":"Shale Grey","h":"#a19991","u":"img/cat/systema__shale-grey.jpg"}],"def":3},{"n":"Travertina, muret","s":"travertina-muret","c":"mur","g":"mur","d":"Muret assorti à la dalle Travertina Raw.","f":"","pick":0,"cols":[{"n":"Ivory","h":"#cebeaf","u":"img/cat/travertina-muret__ivory.jpg"},{"n":"Riviera","h":"#aaaeaf","u":"img/cat/travertina-muret__riviera.jpg"},{"n":"Rock Garden Brown","h":"#b0a59c","u":"img/cat/travertina-muret__rock-garden-brown.jpg"}],"def":0}];
+  function r(x, y, w, h){ return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="1.5"/>'; }
+  function sketch(g){
+    var o = '', x, y;
+    if (g === 'grand') { for (y = 0; y < 2; y++) for (x = -1; x < 4; x++) o += r(x * 82 + (y ? 41 : 0) + 6, y * 38 + 6, 78, 34); }
+    else if (g === 'carre') { for (y = 0; y < 2; y++) for (x = 0; x < 7; x++) o += r(x * 40 + 6, y * 38 + 6, 36, 34) + '<circle cx="' + (x * 40 + 24) + '" cy="' + (y * 38 + 23) + '" r="8" fill="none" stroke="var(--bg)" stroke-width="2"/>'; }
+    else if (g === 'mod') { for (x = 0; x < 4; x++) { o += r(x * 70 + 6, 6, 42, 42) + r(x * 70 + 52, 6, 20, 20) + r(x * 70 + 52, 30, 20, 18) + r(x * 70 + 6, 52, 66, 22); } }
+    else if (g === 'planche') { for (y = 0; y < 5; y++) for (x = -1; x < 3; x++) o += r(x * 130 + (y % 2 ? 60 : 0) + 6, y * 15 + 6, 126, 11); }
+    else if (g === 'hexa') { for (y = 0; y < 3; y++) for (x = -1; x < 9; x++) { var cx = x * 36 + (y % 2 ? 18 : 0) + 20, cy = y * 31 + 12; o += '<polygon points="' + [[0, -19], [16, -9.5], [16, 9.5], [0, 19], [-16, 9.5], [-16, -9.5]].map(function(q){ return (cx + q[0]) + ',' + (cy + q[1]); }).join(' ') + '"/>'; } }
+    else if (g === 'pave') { var ws = [22, 30, 18, 26, 34, 20, 28, 24, 32, 18, 26, 30]; for (y = 0; y < 4; y++) { var px = 6 - (y % 2 ? 10 : 0), k = y * 3; while (px < 280) { var w = ws[k++ % ws.length]; o += r(px, y * 19 + 6, w, 16); px += w + 3; } } }
+    else if (g === 'brique') { for (y = 0; y < 5; y++) for (x = -1; x < 9; x++) o += r(x * 34 + (y % 2 ? 17 : 0) + 6, y * 15 + 6, 31, 12); }
+    else if (g === 'mur') { var hs = [20, 14, 20, 14]; var yy = 6; for (y = 0; y < 4; y++) { var bx = 6 - (y % 2 ? 24 : 0), bw = [52, 34, 68, 44], j = y; while (bx < 280) { var ww = bw[j++ % 4]; o += r(bx, yy, ww, hs[y] - 3); bx += ww + 3; } yy += hs[y]; } }
+    else if (g === 'cour') { o += '<path d="M6 30 h250 a12 12 0 0 1 12 12 v0 a12 12 0 0 1 -12 12 h-250 z"/>' + r(6, 58, 236, 20); }
+    else if (g === 'marche') { o += r(6, 56, 268, 22) + r(70, 32, 204, 22) + r(134, 8, 140, 22); }
+    return '<svg viewBox="0 0 280 84" preserveAspectRatio="xMidYMid slice" aria-hidden="true" fill="var(--tile)">' + o + '</svg>';
+  }
+  var catEl = document.getElementById('cat'), fEl = document.getElementById('filters'), cur = 'tous', sel = {};
+  // what the 3D model shows: sol = ground (slab or paver), cap = coping and steps. null = the proposed plan.
+  var shown = {sol: null, cap: null};
+  // PLAN: the materials of this client's proposal. Change these three lines for each project.
+  var PLAN = {sol: ['blu-60', 'Shale Grey'], cap: ['raffinato-couronnement', 'Onyx Black'], wall: 'Shale Grey'};
+  function find(slug, colour){
+    var p = P.filter(function(q){ return q.s === slug; })[0], i = -1;
+    if (p) p.cols.forEach(function(c, j){ if (c.n === colour) i = j; });
+    return p && i >= 0 ? {p: p, i: i, c: p.cols[i]} : null;
+  }
+  var planSol = find(PLAN.sol[0], PLAN.sol[1]), planCap = find(PLAN.cap[0], PLAN.cap[1]);
+  P.forEach(function(p){ p.pick = 0; });
+  if (planSol) { planSol.p.pick = 1; planSol.p.def = planSol.i; }
+  if (planCap) { planCap.p.pick = 1; planCap.p.def = planCap.i; }
+  function isShown(p, i){
+    var k = p.capu ? 'cap' : 'sol', v = shown[k];
+    return v ? (v.s === p.s && v.i === i) : (!!p.pick && i === p.def);
+  }
+  function applyPlan(){
+    if (!window.maquette) return;
+    if (planSol && planSol.p.tu) window.maquette.setGround(planSol.p.tu, planSol.c.t.i, planSol.c.t.ph, planSol.c.t.w, planSol.c.t.h, planSol.p.n + ', ' + planSol.c.n);
+    if (planCap && planCap.p.capu) {
+      var w = -1; planCap.p.cols.forEach(function(c, j){ if (c.n === PLAN.wall) w = j; });
+      window.maquette.setCap(planCap.p.capu, planCap.p.wallu, planCap.c.t.i, 'Margelle : ' + planCap.p.n + ', ' + planCap.c.n, w < 0 ? planCap.c.t.i : w);
+    }
+  }
+  window.boreal = {applyPlan: applyPlan};
+  function esc(t){ return String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;'); }
+  function card(p){
+    var i = sel[p.s] === undefined ? (p.def || 0) : sel[p.s], c = p.cols && p.cols[i];
+    return '<article class="prod' + (p.pick ? ' pick' : '') + '" data-s="' + p.s + '">' +
+      (c ? '<img src="' + c.u + '" alt="' + esc(p.n + ', ' + c.n) + '" loading="lazy">' : sketch(p.g)) + '<div class="body">' +
+      '<span class="tags">' + (p.pick ? '<span class="pickTag">Dans votre plan</span>' : '') + (c && isShown(p, i) ? '<span class="pickTag shownTag">Dans la maquette</span>' : '') + '</span>' +
+      '<span class="kind">' + KIND[p.c] + '</span><h3>' + esc(p.n) + '</h3><p>' + p.d + '</p>' + (p.f ? '<p class="fmt">' + p.f + '</p>' : '') +
+      (c ? '<p class="colname">Couleur : <strong>' + esc(c.n) + '</strong></p><div class="dots" role="group" aria-label="Couleurs de ' + esc(p.n) + '">' +
+        p.cols.map(function(k, j){ return '<button type="button" class="dot" data-i="' + j + '" style="background:' + k.h + '" aria-label="' + esc(k.n) + '" title="' + esc(k.n) + '" aria-pressed="' + (j === i) + '"></button>'; }).join('') + '</div>' : '') +
+      (c && c.t && (p.tu || p.capu) ? '<button type="button" class="apply"' + (isShown(p, i) ? ' disabled' : '') + '>' + (isShown(p, i) ? 'Affiché dans la maquette' : (p.capu ? 'Voir cette margelle dans la maquette' : 'Voir ce sol dans la maquette')) + '</button>' : '') +
+      '</div></article>';
+  }
+  function draw(){
+    catEl.innerHTML = P.filter(function(p){ return cur === 'tous' || p.c === cur; }).map(card).join('');
+    [].forEach.call(fEl.children, function(b){ b.setAttribute('aria-pressed', b.dataset.c === cur ? 'true' : 'false'); });
+  }
+  var essai = document.getElementById('essai'), essaiTxt = document.getElementById('essai-txt');
+  function status(){
+    var parts = [];
+    if (shown.sol) parts.push('Sol affiché : ' + shown.sol.label);
+    if (shown.cap) parts.push('Margelle et marches : ' + shown.cap.label);
+    essai.hidden = !parts.length; essaiTxt.textContent = parts.join('. ') + (parts.length ? '. La proposition prévoit : ' + (planSol ? planSol.p.n + ' ' + planSol.c.n : '') + (planCap ? ', ' + planCap.p.n + ' ' + planCap.c.n : '') + '.' : '');
+  }
+  catEl.addEventListener('click', function(e){
+    var a = e.target.closest('.prod'); if (!a) return;
+    var p = P.filter(function(q){ return q.s === a.dataset.s; })[0];
+    var d = e.target.closest('.dot');
+    if (d) { sel[p.s] = +d.dataset.i; a.outerHTML = card(p); return; }
+    if (!e.target.closest('.apply') || !window.maquette) return;
+    var i = sel[p.s] === undefined ? (p.def || 0) : sel[p.s], c = p.cols[i], label = p.n + ', ' + c.n;
+    if (p.capu) { window.maquette.setCap(p.capu, p.wallu, c.t.i, 'Margelle : ' + label); shown.cap = {s: p.s, i: i, label: label}; }
+    else { window.maquette.setGround(p.tu, c.t.i, c.t.ph, c.t.w, c.t.h, label); shown.sol = {s: p.s, i: i, label: label}; }
+    draw(); status();
+    document.getElementById('stage').scrollIntoView({behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center'});
+  });
+  document.getElementById('essai-reset').addEventListener('click', function(){
+    if (window.maquette) window.maquette.reset();
+    shown.sol = shown.cap = null; draw(); status();
+  });
+  CATS.forEach(function(c){
+    var b = document.createElement('button'); b.type = 'button'; b.dataset.c = c[0];
+    b.textContent = c[1] + (c[0] === 'tous' ? '' : ' (' + P.filter(function(p){ return p.c === c[0]; }).length + ')');
+    b.addEventListener('click', function(){ cur = c[0]; draw(); });
+    fEl.appendChild(b);
+  });
+  draw();
+})();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  var stage = document.getElementById('stage');
+  var canvas = document.getElementById('c');
+  var labelsEl = document.getElementById('labels');
+  var renderer;
+  try {
+    if (!window.THREE) throw new Error('three');
+    renderer = new THREE.WebGLRenderer({canvas: canvas, antialias: true});
+  } catch (e) {
+    document.getElementById('fail').style.display = 'flex';
+    return;
+  }
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xcfe2ec);
+  var camera = new THREE.PerspectiveCamera(42, 1, 0.5, 600);
+
+  var hemi = new THREE.HemisphereLight(0xffffff, 0x8a9a80, 0.85); scene.add(hemi);
+  var sun = new THREE.DirectionalLight(0xfff4e0, 0.75);
+  sun.position.set(-35, 70, -45);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  var sc = sun.shadow.camera; sc.left = -60; sc.right = 60; sc.top = 60; sc.bottom = -60; sc.near = 1; sc.far = 200;
+  sun.shadow.bias = -0.0015;
+  scene.add(sun);
+
+  /* ---------- helpers (units: feet; x = east, z = toward the street, y = up) ---------- */
+  function mat(color, opts){ var o = opts || {}; o.color = color; if (o.roughness === undefined) o.roughness = 0.9; return new THREE.MeshStandardMaterial(o); }
+  function span(x0, x1, y0, y1, z0, z1, m, parent, noShadow){
+    var g = new THREE.BoxGeometry(Math.abs(x1 - x0), Math.abs(y1 - y0), Math.abs(z1 - z0));
+    var mesh = new THREE.Mesh(g, m);
+    mesh.position.set((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2);
+    if (!noShadow) { mesh.castShadow = true; mesh.receiveShadow = true; } else { mesh.receiveShadow = true; }
+    (parent || scene).add(mesh);
+    return mesh;
+  }
+  function canvasTex(w, h, draw){
+    var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    draw(cv.getContext('2d'), w, h);
+    var t = new THREE.CanvasTexture(cv);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.anisotropy = 4;
+    return t;
+  }
+  var seed = 7; function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+
+  /* ---------- materials ---------- */
+  var paverBase = canvasTex(256, 256, function(c, w, h){
+    c.fillStyle = '#6f7275'; c.fillRect(0, 0, w, h);
+    for (var r = 0; r < 8; r++) for (var i = -1; i < 4; i++) {
+      var g = 132 + Math.floor(rnd() * 46);
+      c.fillStyle = 'rgb(' + g + ',' + (g + 1) + ',' + (g + 4) + ')';
+      c.fillRect(i * 64 + (r % 2 ? 32 : 0) + 1.5, r * 32 + 1.5, 61, 29);
+    }
+  });
+  function paverMat(w, d, x0, z0){
+    var t = paverBase.clone(); t.needsUpdate = true;
+    t.repeat.set(w / 4, d / 4); t.offset.set(x0 / 4, z0 / 4);
+    return new THREE.MeshStandardMaterial({map: t, roughness: 0.95});
+  }
+  var slabBase = canvasTex(192, 256, function(c, w, h){
+    c.fillStyle = '#74777a'; c.fillRect(0, 0, w, h);
+    function slab(x, y, g){
+      c.fillStyle = 'rgb(' + g + ',' + (g + 1) + ',' + (g + 2) + ')'; c.fillRect(x + 1.5, y + 1.5, 189, 125);
+      for (var i = 0; i < 260; i++) { c.fillStyle = rnd() > 0.5 ? '#ffffff12' : '#00000010'; c.fillRect(x + 2 + rnd() * 186, y + 2 + rnd() * 122, 2, 2); }
+    }
+    slab(0, 0, 186); slab(-96, 128, 180); slab(96, 128, 190);
+  });
+  // one texture tile = 3 ft × 4 ft: two rows of 600 × 900 mm slabs, half offset
+  // TEXTURES: name -> image path or data URI, filled by scripts/prepare_images.py.
+  // TEXTURES.slab is the manufacturer's texture of the slab used in the plan; SLAB_TILE is the real size of that image in feet.
+  // The Industria 900 x 600 image shows 3 slabs across and 4 rows: 2.7 m x 2.4 m = 8.86 x 7.87 ft.
+  var TEXTURES = {'cap': 'img/tex-cap.jpg', 'slab': 'img/tex-slab.jpg', 'wall': 'img/tex-wall.jpg'}, SLAB_TILE = [8.86, 7.87];
+  var GROUND = [], WALLS = [];   // materials the catalogue can re-texture
+  function slabMat(w, d, x0, z0){
+    var t;
+    if (TEXTURES.slab) {
+      t = new THREE.TextureLoader().load(TEXTURES.slab, function(){ requestRender(); });
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+      t.repeat.set(w / SLAB_TILE[0], d / SLAB_TILE[1]); t.offset.set(x0 / SLAB_TILE[0], z0 / SLAB_TILE[1]);
+    } else {
+      t = slabBase.clone(); t.needsUpdate = true;
+      t.repeat.set(w / 3, d / 4); t.offset.set(x0 / 3, z0 / 4);
+    }
+    var m = new THREE.MeshStandardMaterial({map: t, roughness: 0.85, color: TEXTURES.slab ? 0xc9c9c9 : 0xffffff});
+    GROUND.push({m: m, w: w, d: d, x0: x0, z0: z0, map0: t});
+    return m;
+  }
+  var grassTex = canvasTex(128, 128, function(c, w, h){
+    c.fillStyle = '#6f9a4e'; c.fillRect(0, 0, w, h);
+    for (var i = 0; i < 900; i++) { c.fillStyle = rnd() > 0.5 ? '#7aa657' : '#648f46'; c.fillRect(rnd() * w, rnd() * h, 2, 2); }
+  });
+  grassTex.repeat.set(14, 20);
+  var brickTex = canvasTex(128, 128, function(c, w, h){
+    c.fillStyle = '#b9a79a'; c.fillRect(0, 0, w, h);
+    for (var r = 0; r < 8; r++) for (var i = -1; i < 4; i++) {
+      var k = rnd() * 22;
+      c.fillStyle = 'rgb(' + (122 + k) + ',' + (48 + k * 0.5) + ',' + (38 + k * 0.4) + ')';
+      c.fillRect(i * 42.67 + (r % 2 ? 21 : 0) + 1, r * 16 + 1, 40.5, 14);
+    }
+  });
+  function brickMat(w, h){ var t = brickTex.clone(); t.needsUpdate = true; t.repeat.set(w / 2.6, h / 2.2); return new THREE.MeshStandardMaterial({map: t, roughness: 0.95}); }
+  var sidingTex = canvasTex(8, 64, function(c, w, h){
+    c.fillStyle = '#e9dfc6'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#cdc2a6'; for (var y = 0; y < h; y += 8) c.fillRect(0, y, w, 1.5);
+  });
+  function sidingMat(h){ var t = sidingTex.clone(); t.needsUpdate = true; t.repeat.set(1, h / 3); return new THREE.MeshStandardMaterial({map: t, roughness: 0.8}); }
+  var fenceTex = canvasTex(64, 8, function(c, w, h){
+    c.fillStyle = '#a39478'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#7f725b'; for (var x = 0; x < w; x += 8) c.fillRect(x, 0, 1.5, h);
+  });
+  function fenceMat(len){ var t = fenceTex.clone(); t.needsUpdate = true; t.repeat.set(len / 4, 1); return new THREE.MeshStandardMaterial({map: t, roughness: 0.95}); }
+
+  var M = {
+    grass: new THREE.MeshStandardMaterial({map: grassTex, roughness: 1}),
+    concrete: mat(0xb4b1a9), roof: mat(0x38322f), white: mat(0xf4f4f0, {roughness: 0.6}),
+    glass: mat(0x2c3f4c, {roughness: 0.15, metalness: 0.3}), dark: mat(0x2b2623),
+    coping: mat(0xdcd7ca, {roughness: 0.8}), mulch: mat(0x5b4333), cedar: mat(0x2f5a36),
+    wood: mat(0x8a6a48), metal: mat(0x9fa4a6, {roughness: 0.5, metalness: 0.4}), black: mat(0x1c1c1c),
+    cushion: mat(0x3d4a52), glass2: new THREE.MeshStandardMaterial({color: 0xbfe6ee, transparent: true, opacity: 0.32, roughness: 0.05, metalness: 0.1, side: THREE.DoubleSide}), pole: mat(0x6d5a48)
+  };
+
+  // Techo-Bloc textures for built elements. 'wall' is Raffinato 180 smooth (image = 2 blocks x 4 courses = 2.4 x 2.36 ft),
+  // 'cap' is one plain Raffinato face used for the Raffinato cap (28 x 14 in units, laid as separate boxes so joints are real).
+  function texMat(name, tw, th, w, h, fallback){
+    var m = fallback;
+    if (TEXTURES[name]) {
+      var t = new THREE.TextureLoader().load(TEXTURES[name], function(){ requestRender(); });
+      t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; t.repeat.set(w / tw, h / th);
+      m = new THREE.MeshStandardMaterial({map: t, roughness: 0.85, color: 0xd6d6d6});
+    }
+    if (name === 'wall') WALLS.push({m: m, w: w, h: h, tw: tw, th: th, map0: m.map});
+    return m;
+  }
+  // The catalogue calls window.maquette to try another product. A texture strip holds one tile per colour, side by side.
+  function tile(url, sx, sw, sh, cw, ch, done){
+    var img = new Image();
+    img.onload = function(){
+      var cv = document.createElement('canvas'); cv.width = cw; cv.height = ch;   // power-of-two canvas so the texture can repeat
+      cv.getContext('2d').drawImage(img, sx, 0, sw, sh, 0, 0, cw, ch);
+      var t = new THREE.CanvasTexture(cv); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8; done(t);
+    };
+    img.src = url;
+  }
+  function setLabel(k, text){
+    LABELS.forEach(function(l){ if (l.k === k) { l.el.textContent = text; l.el.style.display = ''; l.w = l.el.offsetWidth || l.w; } });
+  }
+  window.maquette = {
+    setGround: function(url, i, ph, tw, th, label){
+      tile(url, i * 640, 640, ph, 512, 512, function(t){
+        GROUND.forEach(function(g){
+          var c = t.clone(); c.needsUpdate = true; c.repeat.set(g.w / tw, g.d / th); c.offset.set(g.x0 / tw, g.z0 / th);
+          g.m.map = c; g.m.color.set(0xc9c9c9); g.m.needsUpdate = true;
+        });
+        setLabel('sol', label); requestRender();
+      });
+    },
+    setCap: function(capUrl, wallUrl, i, label, wallIndex){
+      tile(capUrl, i * 512, 512, 256, 512, 256, function(t){
+        t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; CAP.map = t; CAP.color.set(0xd6d6d6); CAP.needsUpdate = true; setLabel('cap', label); requestRender();
+      });
+      tile(wallUrl, (wallIndex === undefined ? i : wallIndex) * 640, 640, 640, 512, 512, function(t){
+        WALLS.forEach(function(g){ var c = t.clone(); c.needsUpdate = true; c.repeat.set(g.w / g.tw, g.h / g.th); g.m.map = c; g.m.needsUpdate = true; });
+        requestRender();
+      });
+    },
+    reset: function(){ if (window.boreal) window.boreal.applyPlan(); }
+  };
+  var CAP = texMat('cap', 1, 1, 1, 1, M.coping.clone());
+  function capRun(alongX, a, b, lo, hi, y0, y1){
+    var n = Math.max(1, Math.round((b - a) / 2.33)), st = (b - a) / n;
+    for (var i = 0; i < n; i++) {
+      var s0 = a + i * st + 0.02, s1 = a + (i + 1) * st - 0.02;
+      if (alongX) span(s0, s1, y0, y1, lo + 0.02, hi - 0.02, CAP); else span(lo + 0.02, hi - 0.02, y0, y1, s0, s1, CAP);
+    }
+  }
+
+  // light fixtures: dark by day, glowing at night
+  var glow = [], lamps = [];
+  function em(color){ var m = new THREE.MeshStandardMaterial({color: 0x30302e, emissive: color, emissiveIntensity: 0, roughness: 0.6}); glow.push({m: m, on: 1}); return m; }
+  function lamp(color, power, dist, x, y, z){ var l = new THREE.PointLight(color, 0, dist, 1.6); l.position.set(x, y, z); scene.add(l); lamps.push({l: l, on: power}); }
+  var WARM = 0xffc57d;
+  M.glass.emissive = new THREE.Color(0xffc980); M.glass.emissiveIntensity = 0; glow.push({m: M.glass, on: 0.5});
+
+  /* ---------- ground ---------- */
+  span(-31, 31, -0.5, 0, -38, 66, M.grass, scene, true);
+
+  /* ---------- house (34 × 28 ft, back wall at z = 0) ---------- */
+  span(-17, 17, 0, 3, 0, 28, M.concrete);
+  span(-17, 17, 3, 11, 0, 28, brickMat(34, 8));
+  span(-17.15, 17.15, 11, 20, -0.15, 28.15, sidingMat(9));
+  (function(){
+    var s = new THREE.Shape();
+    s.moveTo(-29.8, 0); s.lineTo(1.8, 0); s.lineTo(-14, 7.5); s.closePath();
+    var g = new THREE.ExtrudeGeometry(s, {depth: 37, bevelEnabled: false});
+    var roof = new THREE.Mesh(g, M.roof);
+    roof.rotation.y = Math.PI / 2; roof.position.set(-18.5, 20, 0);
+    roof.castShadow = true; scene.add(roof);
+  })();
+  // garage and porch on the street side
+  span(-17, -3, 0, 2, 28, 37, M.concrete);
+  span(-17, -3, 2, 11, 28, 37, brickMat(14, 9));
+  span(-18, -2, 11, 12, 27, 38, M.roof);
+  span(-15.5, -4.5, 1, 8.5, 37, 37.2, M.dark);
+  span(-3, 17, 0, 1.6, 28, 33, M.concrete);
+  span(-3.5, 17.5, 10.4, 11, 28, 34, M.roof);
+  span(4, 4.5, 1.6, 10.4, 32.5, 33, M.dark); span(16.5, 17, 1.6, 10.4, 32.5, 33, M.dark);
+  span(-17, -3, 0, 0.15, 37, 63, paverMat(14, 26, -17, 37), scene, true);
+
+  /* ---------- pickup in the driveway, lettered BORÉAL ---------- */
+  (function(){
+    var T = new THREE.Group(); scene.add(T);
+    var paint = mat(0x1f4d3a, {roughness: 0.35, metalness: 0.3}), trim = mat(0x1a1c1d, {roughness: 0.6});
+    var x0 = -13.2, x1 = -6.8;
+    span(x0, x1, 1.5, 3.7, 40, 59, paint, T);                 // lower body
+    span(x0 + 0.15, x1 - 0.15, 3.7, 6.3, 46.6, 53.6, paint, T);   // cab
+    span(x0 + 0.1, x1 - 0.1, 4.1, 5.9, 53.5, 53.75, M.glass, T);  // windshield
+    span(x0 + 0.1, x1 - 0.1, 4.1, 5.9, 46.45, 46.7, M.glass, T);  // rear window
+    span(x0 + 0.08, x0 + 0.2, 4.1, 5.9, 47.2, 53, M.glass, T); span(x1 - 0.2, x1 - 0.08, 4.1, 5.9, 47.2, 53, M.glass, T);
+    span(x0, x1, 3.7, 4.15, 53.6, 59, paint, T);              // hood
+    span(x0, x0 + 0.25, 3.7, 4.6, 40, 46.6, paint, T); span(x1 - 0.25, x1, 3.7, 4.6, 40, 46.6, paint, T);   // bed sides
+    span(x0, x1, 3.7, 4.6, 40, 40.25, paint, T);              // tailgate
+    span(x0 + 0.25, x1 - 0.25, 3.7, 3.8, 40.25, 46.6, trim, T);   // bed floor
+    span(x0 - 0.05, x1 + 0.05, 1.4, 2.2, 58.9, 59.3, trim, T); span(x0 - 0.05, x1 + 0.05, 1.4, 2.2, 39.7, 40.1, trim, T);   // bumpers
+    span(x0 + 0.9, x1 - 0.9, 2.5, 3.5, 59, 59.1, trim, T);    // grille
+    var hl = em(0xfff3d0); span(x0 + 0.1, x0 + 0.85, 2.8, 3.4, 59, 59.12, hl, T, true); span(x1 - 0.85, x1 - 0.1, 2.8, 3.4, 59, 59.12, hl, T, true);
+    var wheel = new THREE.CylinderGeometry(1.3, 1.3, 0.9, 18);
+    [[x0 + 0.35, 43.3], [x1 - 0.35, 43.3], [x0 + 0.35, 55.6], [x1 - 0.35, 55.6]].forEach(function(p){
+      var w = new THREE.Mesh(wheel, trim); w.rotation.z = Math.PI / 2; w.position.set(p[0], 1.3, p[1]); w.castShadow = true; T.add(w);
+    });
+    var txt = canvasTex(512, 128, function(c, w, h){
+      c.fillStyle = '#1f4d3a'; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#ffffff'; c.font = '700 84px "Bricolage Grotesque", "Trebuchet MS", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillText('BORÉAL', w / 2, h / 2 + 4);
+    });
+    txt.wrapS = txt.wrapT = THREE.ClampToEdgeWrapping;
+    var sign = new THREE.MeshStandardMaterial({map: txt, roughness: 0.4, metalness: 0.2});
+    var a = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), sign); a.rotation.y = Math.PI / 2; a.position.set(x1 + 0.03, 2.9, 50.1); T.add(a);
+    var b = new THREE.Mesh(new THREE.PlaneGeometry(4.4, 1.1), sign); b.rotation.y = -Math.PI / 2; b.position.set(x0 - 0.03, 2.9, 50.1); T.add(b);
+    var t = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.9), sign); t.rotation.y = Math.PI; t.position.set(-10, 3.2, 39.97); T.add(t);
+  })();
+  // chimney on the west wall
+  span(-19.2, -17, 0, 27, 3.5, 8, brickMat(4.5, 27));
+  span(-19, -17.2, 27, 28, 3.8, 7.7, M.metal);
+
+  function opening(x0, x1, y0, y1){
+    span(x0, x1, y0, y1, -0.28, 0, M.white);
+    span(x0 + 0.3, x1 - 0.3, y0 + 0.3, y1 - 0.3, -0.36, -0.1, M.glass);
+  }
+  opening(-14, -8.5, 3, 9.8);              // patio door
+  opening(-5, -2.2, 5.6, 9);
+  opening(5, 11, 5, 9.2);
+  opening(-14, -7.5, 13, 18); opening(-3.5, -1.5, 14.5, 17.5); opening(2.5, 4.5, 14.5, 17.5); opening(8.5, 14, 13, 18);
+  opening(3.5, 6.5, 0.5, 1.7); opening(10.5, 15, 0.5, 1.7);   // basement windows
+  // electrical mast
+  span(2.6, 2.95, 4, 21.5, -0.5, -0.15, M.white);
+  span(2.35, 3.2, 4, 5.4, -0.7, -0.15, M.metal);
+  // heat pump on the west side
+  span(-19.9, -17.3, 0.4, 3.2, 14, 17, M.metal);
+
+  /* ---------- fences ---------- */
+  span(-27.15, -27, 0, 6, -33, 26, fenceMat(59));
+  span(27, 27.15, 0, 6, -33, 24, fenceMat(57));
+  span(-27, 27, 0, 6, -33.15, -33, fenceMat(54));
+  for (var gx = -27; gx <= -17; gx += 0.5) span(gx - 0.04, gx + 0.04, 0, 5, 25.96, 26.04, M.black, scene, true);
+  span(-27, -17, 4.9, 5.05, 25.94, 26.06, M.black); span(-27, -17, 0.3, 0.45, 25.94, 26.06, M.black);
+  // proposal: ornamental fence, 10 ft x 6 ft with one gate, closing the pool enclosure at the front right
+  for (var ox = 17; ox <= 27; ox += 0.42) span(ox - 0.04, ox + 0.04, 0, 6, 23.96, 24.04, M.black, scene, true);
+  span(17, 27, 5.85, 6, 23.94, 24.06, M.black); span(17, 27, 0.3, 0.45, 23.94, 24.06, M.black);
+  span(20.4, 20.6, 0, 6.2, 23.9, 24.1, M.black); span(23.9, 24.1, 0, 6.2, 23.9, 24.1, M.black);   // gate posts
+  span(23.5, 23.8, 3, 3.5, 23.8, 24.2, M.metal);
+
+  /* ---------- paving zones of the proposal (pavé-uni) ---------- */
+  var PY = 0.15;
+  span(-24, -6, 0, PY, -21.8, 0, slabMat(18, 21.8, -24, -21.8), scene, true);    // zone pergola, 350 sq ft plus the steps
+  span(-6, 24, 0, PY, -25.7, -2.5, slabMat(30, 23.2, -6, -25.7), scene, true);   // pool surround, 388 sq ft around a 12 x 20 pool with coping
+  span(18.5, 26.5, 0, PY, -2, 24, slabMat(8, 26, 18.5, -2), scene, true);        // right side of the house, 26 x 8
+  span(-23, -21, 0, PY, 0, 25, slabMat(2, 25, -23, 0), scene, true);             // left walkway, 50 sq ft
+
+  /* ---------- river stone zones ---------- */
+  var pebTex = canvasTex(128, 128, function(c, w, h){
+    c.fillStyle = '#8d8a84'; c.fillRect(0, 0, w, h);
+    for (var i = 0; i < 260; i++) { var g = 120 + Math.floor(rnd() * 110); c.fillStyle = 'rgb(' + g + ',' + (g - 4) + ',' + (g - 12) + ')'; c.beginPath(); c.ellipse(rnd() * w, rnd() * h, 3 + rnd() * 4, 2 + rnd() * 3, rnd() * 3, 0, 6.3); c.fill(); }
+  });
+  function pebbles(x0, x1, z0, z1){ var t = pebTex.clone(); t.needsUpdate = true; t.repeat.set((x1 - x0) / 3, (z1 - z0) / 3); span(x0, x1, 0, 0.12, z0, z1, new THREE.MeshStandardMaterial({map: t, roughness: 1}), scene, true); }
+  pebbles(0, 24, -30, -25.8);        // clean strip at the back, 100 sq ft
+  pebbles(-24, -6, -29.9, -21.8);    // draining zone for the dog, 146 sq ft
+
+  /* ---------- freestanding steps at the patio door: Raffinato wall and cap, 0.2 ft gap to the house ---------- */
+  var stepGlow = em(WARM);
+  function step(z0, z1, top){
+    span(-15, -8, PY, top - 0.25, z0, z1, texMat('wall', 2.4, 2.36, 7, top - 0.25 - PY, paverMat(7, top, 0, 0)));
+    var rows = Math.max(1, Math.round((z1 - z0 + 0.1) / 1.17)), rd = (z1 - z0 + 0.1) / rows;
+    for (var k = 0; k < rows; k++) capRun(true, -15.1, -7.9, z0 - 0.1 + k * rd, z0 - 0.1 + (k + 1) * rd, top - 0.25, top);
+    span(-14.8, -8.2, top - 0.34, top - 0.26, z0 - 0.07, z0 - 0.01, stepGlow, scene, true);
+  }
+  // landing 3 ft deep x 7 ft wide, then 4 treads: 5 risers of about 7 in up to the door
+  step(-3, -0.2, 2.95); step(-3.75, -3, 2.36); step(-4.5, -3.75, 1.77); step(-5.25, -4.5, 1.18); step(-6, -5.25, 0.59);
+  lamp(WARM, 0.7, 10, -11.5, 1.6, -7.2);
+  var sconce = em(WARM);
+  span(-14.75, -14.45, 8.2, 9, -0.45, -0.15, sconce, scene, true); span(-8.05, -7.75, 8.2, 9, -0.45, -0.15, sconce, scene, true);
+  lamp(WARM, 0.8, 16, -11.2, 8.6, -2);
+
+  /* ---------- pergola 12 × 12 ft on the pergola zone ---------- */
+  var perg = mat(0x2a2c2d, {roughness: 0.6}), postGlow = em(WARM);
+  [[-21, -20.8], [-9, -20.8], [-21, -8.8], [-9, -8.8]].forEach(function(p){
+    span(p[0] - 0.25, p[0] + 0.25, PY, 9, p[1] - 0.25, p[1] + 0.25, perg);
+    span(p[0] - 0.32, p[0] + 0.32, 6, 6.5, p[1] - 0.32, p[1] + 0.32, postGlow, scene, true);
+  });
+  span(-22, -8, 9, 9.8, -21, -20.6, perg); span(-22, -8, 9, 9.8, -9, -8.6, perg);
+  for (var rx = -21.5; rx <= -8.4; rx += 1.3) span(rx - 0.1, rx + 0.1, 9.8, 10.3, -21.8, -7.8, perg);
+  var bulbGeo = new THREE.SphereGeometry(0.15, 8, 6);
+  lamp(WARM, 0.9, 18, -18, 6.5, -14.8); lamp(WARM, 0.9, 18, -12, 6.5, -14.8);
+
+  /* ---------- pool 12 × 20 ft (water x −1..19, z −20.1..−8.1), Raffinato coping all around: 64 lin ft ---------- */
+  var waterTex = canvasTex(256, 128, function(c, w, h){
+    var g = c.createLinearGradient(0, 0, w, 0);
+    g.addColorStop(0, '#1f86b3'); g.addColorStop(0.55, '#3aa9cf'); g.addColorStop(1, '#7fd3e4');
+    c.fillStyle = g; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#ffffff40'; c.fillRect(w - 26, 0, 26, h); c.fillRect(w - 14, 0, 14, h);
+    c.strokeStyle = '#ffffff30'; c.lineWidth = 1.2;
+    for (var i = 0; i < 40; i++) { var x = rnd() * w, y = rnd() * h; c.beginPath(); c.moveTo(x, y); c.quadraticCurveTo(x + 9, y - 4, x + 18, y); c.stroke(); }
+  });
+  waterTex.wrapS = waterTex.wrapT = THREE.ClampToEdgeWrapping;
+  var waterMat = new THREE.MeshStandardMaterial({map: waterTex, roughness: 0.12, metalness: 0.1, emissive: 0x1c9fd0, emissiveIntensity: 0});
+  glow.push({m: waterMat, on: 0.7});
+  lamp(0x58d2ff, 0.8, 18, 4, 2, -14.1); lamp(0x58d2ff, 0.8, 18, 14, 2, -14.1);
+  var water = new THREE.Mesh(new THREE.PlaneGeometry(20, 12), waterMat);
+  water.rotation.x = -Math.PI / 2; water.position.set(9, 0.2, -14.1); water.receiveShadow = true; scene.add(water);
+  capRun(true, -2, 20, -21.1, -20.1, 0, 0.32); capRun(true, -2, 20, -8.1, -7.1, 0, 0.32);
+  capRun(false, -20.1, -8.1, -2, -1, 0, 0.32); capRun(false, -20.1, -8.1, 19, 20, 0, 0.32);
+
+  /* ---------- glass pool fence on spigots, 25 ft x 4 ft, one gate ---------- */
+  function glassRun(fixed, a, b){
+    var n = Math.round((b - a) / 4.2), st = (b - a) / n;
+    for (var i = 0; i < n; i++) {
+      var g = span(fixed - 0.04, fixed + 0.04, PY + 0.25, PY + 4.1, a + i * st + 0.12, a + (i + 1) * st - 0.12, M.glass2, scene, true);
+      g.receiveShadow = false;
+    }
+    for (var k = 0; k <= n; k++) span(fixed - 0.09, fixed + 0.09, PY, PY + 0.5, a + k * st - 0.09, a + k * st + 0.09, M.metal);
+  }
+  glassRun(-6, -25, -0.1);
+  span(-6.3, -5.9, PY + 3, PY + 3.5, -8.5, -8.3, M.metal);   // gate latch, panel beside the pergola
+
+  /* ---------- furniture ---------- */
+  var dining = new THREE.Group(); scene.add(dining);
+  span(-14, -8, 2.35, 2.5, -6.2, -3.4, M.wood, dining);
+  [[-13.6, -5.9], [-8.4, -5.9], [-13.6, -3.7], [-8.4, -3.7]].forEach(function(p){ span(p[0] - 0.1, p[0] + 0.1, PY, 2.35, p[1] - 0.1, p[1] + 0.1, M.dark, dining); });
+  [[-12.6, -7.3], [-9.6, -7.3], [-12.6, -2.3], [-9.6, -2.3]].forEach(function(p, i){
+    span(p[0] - 0.75, p[0] + 0.75, PY, 1.5, p[1] - 0.75, p[1] + 0.75, M.cushion, dining);
+    var zb = i < 2 ? p[1] - 0.75 : p[1] + 0.6;
+    span(p[0] - 0.75, p[0] + 0.75, 1.5, 2.9, zb, zb + 0.15, M.cushion, dining);
+  });
+  dining.position.set(-4, 0, -10);   // under the pergola
+  [1.5, 9.5].forEach(function(x){    // loungers between the house bed and the pool
+    span(x, x + 6.3, PY, PY + 0.4, -6.3, -4.3, M.dark);
+    span(x + 2.1, x + 6.4, PY + 0.4, PY + 0.75, -6.4, -4.2, M.cushion);
+    var back = span(x, x + 2.1, PY + 0.4, PY + 0.75, -6.4, -4.2, M.cushion);
+    back.rotation.z = -0.5; back.position.y += 0.5;
+  });
+
+  /* ---------- planting: cedar hedge for privacy and about 400 sq ft of mulched beds ---------- */
+  span(-27, 27, 0, 0.1, -33, -30, M.mulch, scene, true);
+  span(-27, -24, 0, 0.1, -30, 0, M.mulch, scene, true);
+  span(24, 27, 0, 0.1, -30, -2.5, M.mulch, scene, true);
+  span(-6, 0, 0, 0.1, -30, -25.8, M.mulch, scene, true);
+  span(-5.7, 17.5, 0, 0.14, -2.5, -0.1, M.mulch, scene, true);
+  function cedar(x, z){
+    var cone = new THREE.Mesh(new THREE.ConeGeometry(1.45, 7.5, 9), M.cedar);
+    cone.position.set(x, 3.85, z); cone.castShadow = true; scene.add(cone);
+  }
+  for (var cx = -25.5; cx <= 25.6; cx += 2.83) cedar(cx, -31.5);
+  for (var cz = -28.6; cz <= -1.4; cz += 2.85) { cedar(-25.5, cz); if (cz < -3.5) cedar(25.5, cz); }
+  var leaf = mat(0x4f7d3a), bloom = mat(0xf1ecf2, {roughness: 0.7}), box = mat(0x2f5f2c), reed = mat(0xb9b178);
+  var ball = new THREE.SphereGeometry(1, 10, 8), tuft = new THREE.ConeGeometry(0.75, 3.2, 7);
+  function blob(m, r, x, y, z){ var b = new THREE.Mesh(ball, m); b.scale.set(r, r * 0.85, r); b.position.set(x, y, z); b.castShadow = true; scene.add(b); }
+  function plant(kind, x, z){
+    if (kind === 0) { blob(leaf, 0.95, x, 0.95, z); blob(bloom, 0.5, x - 0.3, 1.7, z - 0.3); blob(bloom, 0.45, x + 0.35, 1.6, z - 0.2); }
+    else if (kind === 1) { var t = new THREE.Mesh(tuft, reed); t.rotation.x = Math.PI; t.position.set(x, 1.8, z); t.castShadow = true; scene.add(t); }
+    else blob(box, 0.75, x, 0.8, z);
+  }
+  var qi = 0;
+  for (var qx = -4.4; qx <= 16.6; qx += 2.25, qi++) plant(qi % 3, qx, -1.3);
+  plant(0, -4.6, -27.9); plant(1, -2.6, -27.9); plant(2, -0.9, -27.9);
+  // proposal: 20 lights. 8 along the back, 3 in the house bed, 5 on the steps, 4 on the pergola posts.
+  var spot = em(WARM);
+  function spotAt(x, z){ var b = new THREE.Mesh(bulbGeo, spot); b.scale.set(1.4, 1.4, 1.4); b.position.set(x, 0.45, z); scene.add(b); }
+  for (var sx = -22; sx <= 22.1; sx += 6.28) spotAt(sx, -30.2);
+  [1, 8, 15].forEach(function(x){ spotAt(x, -2.3); });
+  lamp(WARM, 0.85, 13, -16, 1.6, -29.6); lamp(WARM, 0.85, 13, 0, 1.6, -29.6); lamp(WARM, 0.85, 13, 16, 1.6, -29.6);
+
+  /* ---------- low wall at the front: Raffinato blocks and cap, about 30 ft long, 1.5 ft high ---------- */
+  span(-3, 17, 0, 1.3, 38, 38.8, texMat('wall', 2.4, 2.36, 20, 1.3, M.concrete));
+  span(16.2, 17, 0, 1.3, 33, 38, texMat('wall', 2.4, 2.36, 5, 1.3, M.concrete));
+  capRun(true, -3.1, 17.1, 37.9, 38.9, 1.3, 1.55); capRun(false, 33, 37.9, 16.1, 17.1, 1.3, 1.55);
+  span(-2.9, 16.2, 0, 1.2, 33, 38, M.mulch, scene, true);
+  [0, 1, 2, 0, 1, 2, 0].forEach(function(k, i){ var m = k; if (m === 0) { blob(leaf, 0.9, -1 + i * 2.6, 2, 35.5); blob(bloom, 0.45, -1 + i * 2.6, 2.7, 35.3); } else if (m === 1) { var t = new THREE.Mesh(tuft, reed); t.rotation.x = Math.PI; t.position.set(-1 + i * 2.6, 2.9, 35.5); scene.add(t); } else blob(box, 0.7, -1 + i * 2.6, 1.9, 35.6); });
+
+  /* ---------- utility pole and wires ---------- */
+  var pole = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.55, 33, 10), M.pole);
+  pole.position.set(26, 16.5, -35); pole.castShadow = true; scene.add(pole);
+  var tr = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 3.2, 12), M.metal); tr.position.set(27.5, 26, -35); scene.add(tr);
+  function wire(a, b, sag){
+    var mid = new THREE.Vector3().addVectors(a, b).multiplyScalar(0.5); mid.y -= sag;
+    var curve = new THREE.QuadraticBezierCurve3(a, mid, b);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.07, 5), M.black));
+  }
+  wire(new THREE.Vector3(-34, 31.5, -35), new THREE.Vector3(26, 32, -35), 1.2);
+  wire(new THREE.Vector3(-34, 28.5, -35), new THREE.Vector3(26, 29, -35), 1.2);
+  wire(new THREE.Vector3(26, 27, -35), new THREE.Vector3(2.8, 21.4, -0.4), 2.2);
+
+  /* ---------- base layers sample (shown in its own view) ---------- */
+  var layers = new THREE.Group(); layers.visible = false; scene.add(layers);
+  (function(){
+    var x0 = -21, x1 = -15, z0 = -9, z1 = -3, y = 3.2;
+    span(x0, x1, y, y + 1.1, z0, z1, mat(0x7a6249), layers);
+    span(x0, x1, y + 1.1, y + 1.2, z0, z1, mat(0x1e1e1e), layers);
+    span(x0, x1, y + 1.2, y + 2.9, z0, z1, mat(0x9b9891), layers);
+    span(x0, x1, y + 2.9, y + 3.3, z0, z1, mat(0xd8c9a0), layers);
+    span(x0, x1, y + 3.3, y + 3.9, z0, z1, slabMat(6, 6, 0, 0), layers);
+  })();
+
+  /* ---------- labels ---------- */
+  var LABELS = [
+    {t: 'Piscine 12 × 20 pi', p: [9, 0.6, -14.1], v: ['ensemble', 'piscine', 'dessus', 'porte']},
+    {t: 'Pavé-uni', k: 'sol', p: [-19, 0.4, -4.5], v: ['terrasse', 'piscine']},
+    {t: 'Fil de service au-dessus de la piscine', p: [14.5, 22.8, -18], v: ['ensemble'], c: 'warn'},
+    {t: 'Clôture en verre, 25 pi', p: [-6, 5.4, -23], v: ['ensemble', 'piscine', 'pergola']},
+    {t: 'Porte de la piscine', p: [-6, 5.6, -6.3], v: ['terrasse', 'porte']},
+    {t: 'Zone pergola, 350 pi²', p: [-15, 11.2, -14.8], v: ['ensemble', 'pergola', 'dessus']},
+    {t: 'Coin repas', p: [-15, 3.6, -14.8], v: ['pergola']},
+        {t: 'Palier 3 × 7 pi et 5 contremarches, Raffinato', p: [-11.5, 4, -3.2], v: ['terrasse']},
+    {t: 'Margelle', k: 'cap', p: [9, 0.9, -7.6], v: ['piscine']},
+    {t: 'Porte-patio', p: [-11.2, 10.6, -0.2], v: ['terrasse']},
+    {t: 'Galets de rivière, 100 pi²', p: [12, 0.6, -27.9], v: ['piscine', 'dessus']},
+    {t: 'Galets drainants pour le chien, 146 pi²', p: [-15, 0.6, -25.8], v: ['pergola', 'dessus']},
+    {t: 'Haie de cèdres', p: [10, 8.8, -31.5], v: ['piscine', 'porte']},
+    {t: 'Transats', p: [6, 2, -5.3], v: ['piscine']},
+    {t: 'Trottoir 50 pi², vieilles dalles retirées', p: [-22, 0.4, 12], v: ['allee']},
+        {t: 'Thermopompe', p: [-18.6, 4, 15.5], v: ['allee']},
+    {t: 'Grille existante', p: [-22, 5.8, 26], v: ['allee']},
+    {t: 'Pavé-uni 26 × 8 pi', p: [22.5, 0.4, 10], v: ['droite']},
+    {t: 'Clôture ornementale 10 pi, 1 porte', p: [22, 7, 24], v: ['droite', 'avant']},
+    {t: 'Muret Raffinato, ≈ 30 pi', p: [7, 2.8, 38.4], v: ['avant']},
+    {t: 'Pickup Boréal', p: [-10, 7.6, 50], v: ['avant']},
+    {t: 'Entrée en pavé existante', p: [-10, 0.4, 61.5], v: ['avant']},
+    {t: '20 pi', p: [9, 0.6, -22.4], v: ['dessus'], c: 'dim'},
+    {t: '12 pi', p: [21.6, 0.6, -14.1], v: ['dessus'], c: 'dim'},
+    {t: 'Pente 2 % en s\'éloignant de la maison', p: [-19.5, 0.4, -12], v: ['terrasse'], c: 'dim'},
+    {t: 'Pavé Blu 60 mm (2⅜ po)', p: [-15, 6.8, -9], v: ['couches']},
+    {t: 'Pierre ⅛ nette (lit de pose)', p: [-15, 6.3, -9], v: ['couches']},
+    {t: 'Pierre ¾ nette, 11 po compactés par étages de 4 po', p: [-15, 5.25, -9], v: ['couches']},
+    {t: 'Géotextile', p: [-15, 4.35, -9], v: ['couches']},
+    {t: 'Sol existant compacté', p: [-15, 3.7, -9], v: ['couches']},
+    {t: 'Excavation de 15 po', p: [-18, 2.6, -6], v: ['couches'], c: 'dim'},
+    {t: 'Zone piétonnière', p: [-18, 8.4, -6], v: ['couches'], c: 'dim'}
+  ];
+  LABELS.forEach(function(l){
+    var d = document.createElement('div'); d.className = 'lab' + (l.c ? ' ' + l.c : ''); d.textContent = l.t;
+    labelsEl.appendChild(d); l.el = d; l.w = d.offsetWidth || 120; l.vec = new THREE.Vector3(l.p[0], l.p[1], l.p[2]);
+  });
+
+  /* ---------- camera views ---------- */
+  var VIEWS = {
+    ensemble: {t: [0, 0, -12],    c: [-26, 44, -62]},
+    piscine:  {t: [9, 0, -14],    c: [-4.8, 12, -24.6]},
+    terrasse: {t: [-11, 2, -3],   c: [-23, 7.5, -8]},
+    pergola:  {t: [-15, 3, -14.8], c: [4, 7.5, -11]},
+    porte:    {t: [6, 0, -18],    c: [-11.5, 8.6, -1.2]},
+    allee:    {t: [-21.5, 0, -6], c: [-23, 9.5, 37]},
+    droite:   {t: [22.5, 0, 6],   c: [22.5, 15, 40]},
+    avant:    {t: [-5, 4, 38],    c: [20, 14, 84]},
+    dessus:   {t: [0, 0, -12],    c: [0, 80, -12.7]},
+    couches:  {t: [-18, 5.3, -6], c: [-3, 9, -13]}
+  };
+  var target = new THREE.Vector3(), sph = {r: 80, th: 0, ph: 1};
+  var current = 'ensemble';
+  function toState(v){
+    var t = new THREE.Vector3(v.t[0], v.t[1], v.t[2]);
+    var o = new THREE.Vector3(v.c[0], v.c[1], v.c[2]).sub(t), r = o.length();
+    return {t: t, r: r, th: Math.atan2(o.x, o.z), ph: Math.acos(o.y / r)};
+  }
+  function applyCamera(){
+    var s = Math.sin(sph.ph);
+    camera.position.set(target.x + sph.r * s * Math.sin(sph.th), target.y + sph.r * Math.cos(sph.ph), target.z + sph.r * s * Math.cos(sph.th));
+    camera.lookAt(target);
+  }
+  var tween = null;
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function goTo(name, instant){
+    current = name;
+    layers.visible = name === 'couches';
+    var to = toState(VIEWS[name]);
+    [].forEach.call(document.querySelectorAll('#views button'), function(b){ b.setAttribute('aria-pressed', b.dataset.v === name ? 'true' : 'false'); });
+    if (instant || reduce) { target.copy(to.t); sph.r = to.r; sph.th = to.th; sph.ph = to.ph; tween = null; requestRender(); return; }
+    var dth = to.th - sph.th; while (dth > Math.PI) dth -= 2 * Math.PI; while (dth < -Math.PI) dth += 2 * Math.PI;
+    tween = {t0: performance.now(), d: 900, from: {t: target.clone(), r: sph.r, th: sph.th, ph: sph.ph}, to: to, dth: dth};
+    requestRender();
+  }
+
+  /* ---------- day / night ---------- */
+  var night = false, nightBtn = document.getElementById('night');
+  function setNight(n){
+    night = n;
+    scene.background.set(n ? 0x0a1220 : 0xcfe2ec);
+    hemi.intensity = n ? 0.32 : 0.85; hemi.color.set(n ? 0x8aa2d8 : 0xffffff); hemi.groundColor.set(n ? 0x1a2230 : 0x8a9a80);
+    sun.intensity = n ? 0.1 : 0.75; sun.color.set(n ? 0x9db4ff : 0xfff4e0);
+    glow.forEach(function(g){ g.m.emissiveIntensity = n ? g.on : 0; });
+    lamps.forEach(function(k){ k.l.intensity = n ? k.on : 0; });
+    nightBtn.setAttribute('aria-pressed', n ? 'true' : 'false');
+    nightBtn.textContent = n ? 'Voir de jour' : 'Voir de nuit';
+    requestRender();
+  }
+  nightBtn.addEventListener('click', function(){ setNight(!night); });
+
+  /* ---------- render loop (on demand) ---------- */
+  var pending = false;
+  function requestRender(){ if (!pending) { pending = true; requestAnimationFrame(frame); } }
+  var proj = new THREE.Vector3();
+  function frame(now){
+    pending = false;
+    if (tween) {
+      var k = Math.min(1, (now - tween.t0) / tween.d), e = k < 0.5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+      target.lerpVectors(tween.from.t, tween.to.t, e);
+      sph.r = tween.from.r + (tween.to.r - tween.from.r) * e;
+      sph.th = tween.from.th + tween.dth * e;
+      sph.ph = tween.from.ph + (tween.to.ph - tween.from.ph) * e;
+      if (k >= 1) tween = null; else requestRender();
+    }
+    applyCamera();
+    renderer.render(scene, camera);
+    var w = stage.clientWidth, h = stage.clientHeight;
+    LABELS.forEach(function(l){
+      var show = l.v.indexOf(current) >= 0;
+      if (show) {
+        proj.copy(l.vec).project(camera);
+        if (proj.z > 1 || proj.z < -1 || Math.abs(proj.x) > 1.05 || Math.abs(proj.y) > 1.05) show = false;
+        else l.el.style.transform = 'translate(-50%,-50%) translate(' + Math.max(l.w / 2 + 6, Math.min(w - l.w / 2 - 6, (proj.x + 1) / 2 * w)).toFixed(1) + 'px,' + Math.max(16, (1 - proj.y) / 2 * h).toFixed(1) + 'px)';
+      }
+      l.el.style.display = show ? '' : 'none';
+    });
+  }
+  function resize(){
+    var w = stage.clientWidth, h = stage.clientHeight; if (!w || !h) return;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); requestRender();
+  }
+  if (window.ResizeObserver) new ResizeObserver(resize).observe(stage); else window.addEventListener('resize', resize);
+
+  /* ---------- controls ---------- */
+  function clamp(){ sph.ph = Math.max(0.02, Math.min(1.5, sph.ph)); sph.r = Math.max(7, Math.min(170, sph.r)); }
+  var pts = {}, lastDist = 0;
+  stage.addEventListener('pointerdown', function(e){
+    if (e.target.closest && e.target.closest('.zoom, .night')) return;
+    pts[e.pointerId] = {x: e.clientX, y: e.clientY}; tween = null;
+    try { stage.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  stage.addEventListener('pointermove', function(e){
+    var p = pts[e.pointerId]; if (!p) return;
+    var ids = Object.keys(pts);
+    if (ids.length === 1) {
+      sph.th -= (e.clientX - p.x) * 0.006; sph.ph -= (e.clientY - p.y) * 0.006;
+    }
+    p.x = e.clientX; p.y = e.clientY;
+    if (ids.length === 2) {
+      var a = pts[ids[0]], b = pts[ids[1]], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (lastDist) sph.r *= lastDist / d;
+      lastDist = d;
+    }
+    clamp(); requestRender();
+  });
+  function up(e){ delete pts[e.pointerId]; lastDist = 0; }
+  stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  stage.addEventListener('wheel', function(e){ e.preventDefault(); tween = null; sph.r *= e.deltaY > 0 ? 1.1 : 0.9; clamp(); requestRender(); }, {passive: false});
+  document.getElementById('zin').addEventListener('click', function(){ tween = null; sph.r *= 0.8; clamp(); requestRender(); });
+  document.getElementById('zout').addEventListener('click', function(){ tween = null; sph.r *= 1.25; clamp(); requestRender(); });
+  document.getElementById('views').addEventListener('click', function(e){
+    var b = e.target.closest('button'); if (b) goTo(b.dataset.v);
+  });
+
+  resize();
+  goTo('ensemble', true);
+  if (window.boreal) window.boreal.applyPlan();
+})();
+</script>
+</body>
+</html>
